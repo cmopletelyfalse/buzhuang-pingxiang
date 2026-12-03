@@ -1,0 +1,13 @@
+{
+  "name": "buzhuang-pingxiang",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "不装萍乡 — 江西萍乡独立城市旅行指南（可运行前端原型）",
+  "scripts": {
+    "start": "node serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
