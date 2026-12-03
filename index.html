@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#173d31" />
+  <meta name="description" content="不装萍乡：一份给自由行游客准备的萍乡旅行指南。武功山怎么上、安源怎么逛、老城哪里找吃的，都可以先来这里做功课。" />
+  <title>不装萍乡 · 独立城市旅行指南</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="assets/vendor/markercluster/MarkerCluster.css" />
+  <link rel="stylesheet" href="assets/vendor/markercluster/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="assets/fonts/font-face.css" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#/" aria-label="不装萍乡首页">
+        <span class="brand-mark" aria-hidden="true">不</span>
+        <span class="brand-text"><span class="brand-cn">不装萍乡</span><span class="brand-en">BUZHUANG PINGXIANG</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="主导航">
+        <a href="#/">首页</a>
+        <a href="#/explore">探索地图</a>
+        <a href="#/routes">旅行路线</a>
+        <a href="#/stories">萍乡故事</a>
+        <a href="#/tools">实用工具</a>
+      </nav>
+      <div class="header-tools">
+        <button class="icon-btn header-search" type="button" data-action="open-search" aria-label="搜索点位、路线与文章">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        </button>
+        <button class="save-btn" type="button" data-action="open-favorites" aria-label="我的收藏，0 项">
+          <svg class="save-icon" width="13" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4V4Z"></path></svg>
+          <span class="save-label">收藏</span><span class="save-count">0</span>
+        </button>
+        <button class="menu-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobile-menu">
+      <nav class="mobile-nav" aria-label="移动端导航">
+        <a href="#/">首页 <span>01</span></a>
+        <a href="#/explore">探索地图 <span>02</span></a>
+        <a href="#/routes">旅行路线 <span>03</span></a>
+        <a href="#/stories">萍乡故事 <span>04</span></a>
+        <a href="#/tools">实用工具 <span>05</span></a>
+      </nav>
+      <div class="mobile-menu-foot">
+        <span>山野有路，老城有故事，<br />街巷有味道。</span>
+        <a href="#/about" style="border-bottom:1px solid var(--line-strong);align-self:flex-end">数据与图片来源 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="app"></div>
+  </main>
+
+  <div id="overlay-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <h2>不装萍乡。</h2>
+          <p>一份给自由行游客准备的萍乡旅行指南。武功山、安源、老城和本地吃食，我们尽量把地点、走法和注意事项说清楚。</p>
+          <div class="footer-edition">JIANGXI · PINGXIANG / 27.62°N 113.85°E / VOL.02</div>
+        </div>
+        <div class="footer-col">
+          <h3>浏览</h3>
+          <a href="#/explore">探索地图</a>
+          <a href="#/routes">旅行路线</a>
+          <a href="#/stories">萍乡故事</a>
+          <a href="#/tools">实用工具</a>
+        </div>
+        <div class="footer-note">
+          <strong>当前为演示版本</strong>
+          点位评分、游客评价、预算和核验状态均含演示内容，不代表真实走访或真实游客反馈。城区天气来自中国天气网；景区开放、索道和交通班次尚未接入实时数据，请以官方当日信息为准。
+          <a href="#/about" style="display:inline-block;margin-top:10px;border-bottom:1px solid var(--line-light);color:rgba(251,248,241,.8)">查看数据与图片来源 ↗</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 不装萍乡 · 独立城市旅行指南 · 非官方旅游宣传站</span>
+        <div style="display:flex;gap:20px;align-items:center"><a href="#/about">数据说明</a><button class="to-top" type="button" data-action="back-to-top">回到顶部 ↑</button></div>
+      </div>
+    </div>
+  </footer>
+
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:99999;background:#f3eee2;color:#17261f;padding:40px;font-family:sans-serif">
+      <h1>不装萍乡</h1><p>这个原型需要 JavaScript 才能使用地图、筛选与路线交互。请在浏览器中开启 JavaScript。</p>
+    </div>
+  </noscript>
+
+  <script src="assets/vendor/leaflet/leaflet.js"></script>
+  <script src="assets/vendor/markercluster/leaflet.markercluster.js"></script>
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
+
