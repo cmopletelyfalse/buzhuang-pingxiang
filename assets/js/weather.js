@@ -1,7 +1,8 @@
 /* =========================================================
    不装萍乡 · 实时天气
-   数据通过本地 Node 服务 /api/weather 代理中国天气网。
-   服务端负责解码、缓存与来源时间；前端只展示，不伪造。
+   优先通过 Node 服务 /api/weather 代理中国天气网。
+   静态托管（GitHub Pages / Cloudflare Pages）没有 Node 接口时，
+   自动回退到 Open-Meteo 开放天气，并明确标注来源，不伪造数据。
    ========================================================= */
 
 const cache = { data: null, fetchedAt: 0 };
@@ -35,30 +36,132 @@ export function weatherLabel(value) {
   return key ? weatherCopy[key] : value;
 }
 
+
+const WMO_TEXT = {
+  0: '晴', 1: '晴间多云', 2: '多云', 3: '阴',
+  45: '有雾', 48: '雾凇',
+  51: '小毛毛雨', 53: '毛毛雨', 55: '强毛毛雨',
+  56: '冻毛毛雨', 57: '强冻毛毛雨',
+  61: '小雨', 63: '中雨', 65: '大雨',
+  66: '冻雨', 67: '强冻雨',
+  71: '小雪', 73: '中雪', 75: '大雪', 77: '米雪',
+  80: '阵雨', 81: '中阵雨', 82: '强阵雨',
+  85: '阵雪', 86: '强阵雪',
+  95: '雷阵雨', 96: '雷阵雨伴冰雹', 99: '强雷暴伴冰雹',
+};
+
+function wmoText(code) {
+  return WMO_TEXT[Number(code)] || '天气';
+}
+
+function windDir(degrees) {
+  const dirs = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
+  const n = Number(degrees);
+  if (!Number.isFinite(n)) return '';
+  return dirs[Math.round(n / 45) % 8];
+}
+
+async function fetchOpenMeteoPlace({ latitude, longitude, elevation }) {
+  const params = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    current: 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+    timezone: 'Asia/Shanghai',
+    forecast_days: '2',
+  });
+  if (elevation) params.set('elevation', String(elevation));
+  const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error(`Open-Meteo 返回 ${response.status}`);
+  const data = await response.json();
+  if (!data.current || data.current.temperature_2m == null) throw new Error('Open-Meteo 数据不完整');
+  return data;
+}
+
+async function fetchOpenMeteoWeather() {
+  const [city, mountain] = await Promise.all([
+    fetchOpenMeteoPlace({ latitude: 27.622, longitude: 113.855 }),
+    fetchOpenMeteoPlace({ latitude: 27.46, longitude: 114.17, elevation: 1600 }).catch(() => null),
+  ]);
+  const current = city.current;
+  const daily = city.daily || {};
+  const weather = wmoText(current.weather_code);
+  const observed = String(current.time || '').replace('T', ' ');
+  const result = {
+    city: '萍乡',
+    temp: Number(current.temperature_2m),
+    feelsLike: current.apparent_temperature != null ? Number(current.apparent_temperature) : null,
+    weather,
+    conditionCode: String(current.weather_code ?? ''),
+    humidity: current.relative_humidity_2m != null ? Number(current.relative_humidity_2m) : null,
+    windDirection: windDir(current.wind_direction_10m),
+    windLevel: current.wind_speed_10m != null ? `${Math.round(Number(current.wind_speed_10m))} km/h` : '',
+    windSpeed: current.wind_speed_10m != null ? `${current.wind_speed_10m} km/h` : '',
+    aqi: null,
+    observedAt: observed,
+    source: 'Open-Meteo 开放天气（静态回退）',
+    sourceUrl: 'https://open-meteo.com/',
+    fetchedAt: new Date().toISOString(),
+  };
+  if (mountain) {
+    const mcurrent = mountain.current;
+    const mdaily = mountain.daily || {};
+    result.mountain = {
+      high: Math.round(Number(mdaily.temperature_2m_max?.[0] ?? mcurrent.temperature_2m)),
+      low: Math.round(Number(mdaily.temperature_2m_min?.[0] ?? mcurrent.temperature_2m)),
+      weatherDay: wmoText(mdaily.weather_code?.[0] ?? mcurrent.weather_code),
+      weatherNight: '',
+      observedAt: String(mcurrent.time || '').replace('T', ' '),
+      updatedAt: String(mcurrent.time || '').replace('T', ' ').slice(-5),
+      source: 'Open-Meteo 开放天气 · 武功山坐标',
+      sourceUrl: 'https://open-meteo.com/',
+      note: '这是开放天气模型在山地坐标上的预报，不是金顶实况。山脊风力、能见度和体感温度可能与山下不同；上山前请结合气象预警与景区公告判断。',
+      fetchedAt: new Date().toISOString(),
+    };
+  } else {
+    result.mountain = null;
+  }
+  return result;
+}
+
 export async function fetchWeather(force = false) {
   if (!force && cache.data && Date.now() - cache.fetchedAt < MAX_AGE) {
     return cache.data;
   }
   const endpoint = force ? '/api/weather?refresh=1' : '/api/weather';
-  const response = await fetch(endpoint, {
-    cache: 'no-store',
-    headers: { Accept: 'application/json' },
-  });
-  if (!response.ok) {
-    let message = `天气接口返回 ${response.status}`;
-    try {
-      const error = await response.json();
-      if (error.error) message = error.error;
-    } catch {
-      /* keep default */
+  try {
+    const response = await fetch(endpoint, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) {
+      let message = `天气接口返回 ${response.status}`;
+      try {
+        const error = await response.json();
+        if (error.error) message = error.error;
+      } catch {
+        /* keep default */
+      }
+      throw new Error(message);
     }
-    throw new Error(message);
+    const data = await response.json();
+    if (!data || data.temp == null) throw new Error('天气数据不完整');
+    cache.data = data;
+    cache.fetchedAt = Date.now();
+    return data;
+  } catch (apiError) {
+    try {
+      const data = await fetchOpenMeteoWeather();
+      cache.data = data;
+      cache.fetchedAt = Date.now();
+      return data;
+    } catch {
+      throw apiError;
+    }
   }
-  const data = await response.json();
-  if (!data || data.temp == null) throw new Error('天气数据不完整');
-  cache.data = data;
-  cache.fetchedAt = Date.now();
-  return data;
 }
 
 export function weatherHTML(data, variant = 'compact') {
