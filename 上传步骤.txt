@@ -1,0 +1,31 @@
+﻿上传到 GitHub：最简单做法（不需要安装 Git）
+
+一、准备
+1. 确保网络能打开 https://github.com（如果打不开，请先打开 VPN/代理）。
+2. 注册或登录 GitHub。
+
+二、创建仓库
+1. 打开 https://github.com/new
+2. Repository name 填：buzhuang-pingxiang
+3. 选择 Public
+4. 不要勾选 README、.gitignore、license
+5. 点 Create repository
+
+三、上传文件
+1. 解压本压缩包，打开解压后的文件夹（里面直接有 index.html、assets 等）。
+2. 全选文件夹里的所有文件和子文件夹（Ctrl+A）。
+3. 在 GitHub 空仓库页面点 “uploading an existing file”。
+4. 把选中的文件拖进浏览器上传区域，等全部上传完成。
+5. 页面底部点 “Commit changes”。
+
+四、部署（保留天气功能）
+1. 打开 https://render.com 并注册/登录。
+2. New → Blueprint。
+3. 连接刚创建的 GitHub 仓库。
+4. Render 会读取 render.yaml，点 Apply。
+5. 等构建完成，得到 https://xxxx.onrender.com 地址。
+
+注意：
+- GitHub Pages 不能运行天气接口，正式上线请用 Render。
+- 上传时不要漏掉 assets 文件夹，否则页面没有图片和样式。
+- 如果 GitHub 上传页面提示文件太多，可以分两次提交：先传 index.html、serve.mjs、package.json、assets；再传其余文档。
