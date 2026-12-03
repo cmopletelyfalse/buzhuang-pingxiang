@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1140" viewBox="0 0 1600 1140" role="img" aria-label="萍乡市示意地图">
+  <defs>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#1e3d31" stroke-width="1" opacity=".18"/>
+    </pattern>
+    <pattern id="citygrid" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+      <path d="M0 0H34M0 0V34" stroke="#314d40" stroke-width=".8" opacity=".2" fill="none"/>
+    </pattern>
+    <pattern id="field" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+      <path d="M0 22L22 0" stroke="#7d6f50" stroke-width=".7" opacity=".13"/>
+    </pattern>
+    <filter id="paperNoise" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="8" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+      <feComponentTransfer in="g" result="a"><feFuncA type="table" tableValues="0 .045"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="a" mode="multiply"/>
+    </filter>
+    <linearGradient id="mountainWash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#375c49" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#6b7d58" stop-opacity=".05"/>
+    </linearGradient>
+    <linearGradient id="riverWash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7b9a99" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#a9bdb6" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="1140" fill="#E9E3D4"/>
+
+  <!-- regional ground -->
+  <path d="M142 168 L372 96 L611 121 L793 73 L1039 118 L1268 193 L1424 354 L1478 590 L1402 846 L1231 1024 L967 1072 L707 1029 L467 1075 L224 966 L96 744 L77 431 Z"
+        fill="#E4DDCB" stroke="#395044" stroke-opacity=".32" stroke-width="1.5"/>
+  <path d="M142 168 L372 96 L611 121 L793 73 L1039 118 L1268 193 L1424 354 L1478 590 L1402 846 L1231 1024 L967 1072 L707 1029 L467 1075 L224 966 L96 744 L77 431 Z"
+        fill="none" stroke="#395044" stroke-opacity=".12" stroke-width="10"/>
+
+  <!-- plains wash -->
+  <path d="M298 390 C430 315 548 329 677 380 C807 432 904 464 1048 437 C1154 417 1227 451 1262 528 C1294 598 1226 690 1085 729 C936 770 803 742 670 695 C540 648 389 664 306 602 C239 552 245 445 298 390 Z"
+        fill="url(#field)"/>
+  <path d="M510 520 C592 478 696 478 791 512 C900 550 973 580 1051 558 C1113 541 1162 565 1168 616 C1173 665 1109 706 1018 712 C905 720 804 693 716 657 C631 622 550 619 502 585 C476 567 480 538 510 520 Z"
+        fill="#DCD5C3" opacity=".55"/>
+
+  <!-- mountain masses -->
+  <g>
+    <path d="M1021 402 C1115 369 1227 410 1311 482 C1398 556 1430 654 1375 724 C1312 805 1184 847 1071 810 C972 777 914 690 929 603 C941 531 966 425 1021 402 Z" fill="url(#mountainWash)"/>
+    <path d="M1042 438 C1131 404 1226 442 1295 508 C1364 575 1385 656 1336 713 C1277 781 1172 808 1080 778 C997 751 953 682 968 611 C980 551 996 456 1042 438 Z" fill="url(#hatch)" opacity=".75"/>
+    <path d="M1090 456 C1183 424 1259 483 1290 553 C1321 623 1279 706 1199 741 C1129 771 1058 742 1036 680 C1015 621 1028 480 1090 456 Z" fill="none" stroke="#315142" stroke-width="1.4" opacity=".35"/>
+    <path d="M1120 478 C1190 454 1244 503 1264 560 C1284 615 1247 681 1185 705 C1134 725 1085 700 1071 656 C1058 613 1073 495 1120 478 Z" fill="none" stroke="#315142" stroke-width="1.1" opacity=".28"/>
+    <path d="M1141 508 C1189 487 1225 521 1239 559 C1253 597 1223 646 1181 660 C1146 672 1115 651 1108 621 C1102 590 1112 521 1141 508 Z" fill="none" stroke="#315142" stroke-width="1" opacity=".24"/>
+    <!-- ridge line -->
+    <path d="M1029 489 C1101 434 1185 448 1271 537 C1313 579 1332 633 1319 681" fill="none" stroke="#28493a" stroke-width="1.8" stroke-dasharray="1 5" stroke-linecap="round" opacity=".55"/>
+    <path d="M1005 320 C1072 292 1169 320 1232 378 C1289 431 1312 498 1299 551" fill="none" stroke="#315142" stroke-width="1.2" opacity=".2"/>
+    <path d="M975 263 C1055 224 1172 257 1249 330" fill="none" stroke="#315142" stroke-width="1" opacity=".18"/>
+  </g>
+
+  <g opacity=".85">
+    <path d="M191 273 C254 240 323 242 387 275 C448 307 478 361 454 407 C428 456 353 462 285 436 C230 415 186 384 172 340 C166 315 173 288 191 273 Z" fill="#597059" opacity=".11"/>
+    <path d="M206 291 C264 261 330 271 374 310 C410 342 414 383 384 408 C345 440 279 431 239 401 C207 377 182 332 206 291 Z" fill="url(#hatch)" opacity=".35"/>
+    <path d="M225 311 C274 286 323 298 350 332 C369 357 357 386 329 399 C294 415 253 398 237 368 C225 345 210 320 225 311 Z" fill="none" stroke="#315142" stroke-width="1" opacity=".22"/>
+  </g>
+
+  <!-- south hills -->
+  <g opacity=".7">
+    <path d="M525 874 C612 823 716 845 794 900 C862 947 869 1003 814 1038 C746 1082 629 1082 551 1037 C487 1000 473 916 525 874 Z" fill="#63755c" opacity=".1"/>
+    <path d="M552 899 C623 858 713 879 769 925 C817 965 813 1001 773 1023 C718 1052 629 1042 576 1007 C529 975 512 927 552 899 Z" fill="url(#hatch)" opacity=".22"/>
+  </g>
+
+  <!-- district boundaries -->
+  <g fill="none" stroke="#4d5e50" stroke-width="1.1" stroke-dasharray="5 6" opacity=".4">
+    <path d="M214 182 C318 248 401 332 435 431 C466 520 442 613 384 708"/>
+    <path d="M411 105 C449 220 463 338 518 431 C566 511 630 567 674 653 C714 730 729 833 707 1019"/>
+    <path d="M800 80 C803 185 787 278 815 367 C842 453 889 508 908 589 C931 685 900 771 854 862"/>
+    <path d="M1055 130 C998 211 958 288 961 366 C964 445 1002 503 1039 561 C1084 631 1106 706 1088 798 C1077 854 1045 917 1012 990"/>
+    <path d="M1263 208 C1199 289 1164 370 1184 449 C1202 522 1241 580 1240 652 C1239 726 1204 790 1171 866"/>
+    <path d="M344 706 C467 741 557 786 617 858 C660 910 672 962 699 1030"/>
+  </g>
+
+  <!-- river -->
+  <g>
+    <path d="M363 189 C420 254 438 325 421 385 C407 436 392 481 420 527 C448 574 504 598 548 634 C592 670 598 719 623 764 C650 813 724 813 779 840 C843 871 878 919 891 982"
+          fill="none" stroke="#809e9b" stroke-width="12" opacity=".26" stroke-linecap="round"/>
+    <path d="M363 189 C420 254 438 325 421 385 C407 436 392 481 420 527 C448 574 504 598 548 634 C592 670 598 719 623 764 C650 813 724 813 779 840 C843 871 878 919 891 982"
+          fill="none" stroke="#6d9290" stroke-width="2.2" opacity=".62" stroke-linecap="round"/>
+    <path d="M782 87 C744 158 744 221 774 269 C803 316 850 334 876 374 C900 410 896 461 879 509"
+          fill="none" stroke="#809e9b" stroke-width="5" opacity=".28" stroke-linecap="round"/>
+    <path d="M782 87 C744 158 744 221 774 269 C803 316 850 334 876 374 C900 410 896 461 879 509"
+          fill="none" stroke="#6d9290" stroke-width="1.2" opacity=".42"/>
+  </g>
+
+  <!-- transport -->
+  <g fill="none">
+    <path d="M107 522 C276 492 431 459 583 455 C753 451 910 478 1053 530 C1180 576 1328 629 1464 628"
+          stroke="#B8874F" stroke-width="3.4" opacity=".58" stroke-linecap="round"/>
+    <path d="M107 522 C276 492 431 459 583 455 C753 451 910 478 1053 530 C1180 576 1328 629 1464 628"
+          stroke="#F1E9D8" stroke-width="1.1" opacity=".9" stroke-dasharray="14 10"/>
+    <path d="M323 635 C480 619 607 591 710 553 C844 504 956 414 1113 357"
+          stroke="#4e5e52" stroke-width="2.4" opacity=".42"/>
+    <path d="M522 1043 C611 943 671 838 711 727 C757 603 777 480 768 337 C764 239 789 163 854 103"
+          stroke="#4e5e52" stroke-width="1.6" opacity=".3"/>
+    <!-- railway -->
+    <path d="M280 585 C433 564 584 556 717 534 C853 512 987 457 1105 402 C1189 363 1267 344 1352 348"
+          stroke="#3d4b43" stroke-width="2" opacity=".52"/>
+    <path d="M280 585 C433 564 584 556 717 534 C853 512 987 457 1105 402 C1189 363 1267 344 1352 348"
+          stroke="#E9E3D4" stroke-width="1.6" stroke-dasharray="2 7" opacity=".9"/>
+    <path d="M718 534 C743 465 763 399 772 320 C777 277 781 235 789 192"
+          stroke="#3d4b43" stroke-width="1.7" opacity=".4"/>
+    <path d="M718 534 C743 465 763 399 772 320 C777 277 781 235 789 192"
+          stroke="#E9E3D4" stroke-width="1.3" stroke-dasharray="2 6" opacity=".85"/>
+  </g>
+
+  <!-- urban fabric -->
+  <g>
+    <path d="M637 474 C693 442 759 447 812 470 C865 493 909 531 911 574 C913 622 871 661 810 675 C744 690 678 676 637 643 C599 612 592 535 637 474 Z"
+          fill="#D5CDBA" stroke="#4b5c50" stroke-opacity=".38" stroke-width="1.2"/>
+    <path d="M637 474 C693 442 759 447 812 470 C865 493 909 531 911 574 C913 622 871 661 810 675 C744 690 678 676 637 643 C599 612 592 535 637 474 Z"
+          fill="url(#citygrid)" opacity=".7"/>
+    <path d="M667 519 C713 494 766 496 806 515 C842 532 858 557 851 581 C841 611 803 626 759 623 C714 620 676 601 664 574 C657 558 658 533 667 519 Z"
+          fill="none" stroke="#415347" stroke-width=".9" opacity=".36"/>
+    <!-- local roads -->
+    <g stroke="#F3ECDC" stroke-width="3.2" opacity=".96" fill="none">
+      <path d="M632 542 C712 540 793 543 881 557"/>
+      <path d="M688 469 C707 524 729 586 754 665"/>
+      <path d="M807 460 C798 522 795 584 800 668"/>
+      <path d="M608 605 C675 596 751 599 840 621"/>
+    </g>
+    <g stroke="#637266" stroke-width=".6" opacity=".5" fill="none">
+      <path d="M624 507 C700 506 780 511 859 526"/>
+      <path d="M666 448 C686 512 706 578 731 654"/>
+      <path d="M839 491 C828 553 822 604 821 656"/>
+    </g>
+  </g>
+
+  <!-- Anyuan patch -->
+  <g>
+    <path d="M558 365 C600 345 653 352 683 380 C710 405 713 442 687 466 C656 494 597 492 561 468 C527 445 521 390 558 365 Z" fill="#CEC6B2" opacity=".7"/>
+    <path d="M558 365 C600 345 653 352 683 380 C710 405 713 442 687 466 C656 494 597 492 561 468 C527 445 521 390 558 365 Z" fill="url(#citygrid)" opacity=".4"/>
+  </g>
+
+  <!-- station squares -->
+  <g>
+    <rect x="778" y="360" width="28" height="28" fill="#B8874F" opacity=".28" transform="rotate(-8 792 374)"/>
+    <rect x="669" y="560" width="22" height="22" fill="#B8874F" opacity=".3" transform="rotate(-8 680 571)"/>
+  </g>
+
+  <!-- labels -->
+  <g fill="#233c31" font-family="'Songti SC','STSong','SimSun',serif">
+    <text x="1148" y="582" font-size="42" letter-spacing="10" opacity=".82">武功山</text>
+    <text x="1201" y="611" font-size="13" letter-spacing="3" opacity=".55" font-family="'Microsoft YaHei',sans-serif">WUGONG MOUNTAIN</text>
+    <text x="1119" y="641" font-size="12" opacity=".55" font-family="'Microsoft YaHei',sans-serif">高山草甸 · 山脊线</text>
+
+    <text x="690" y="386" font-size="27" letter-spacing="6" opacity=".8">安源</text>
+    <text x="690" y="408" font-size="11" letter-spacing="2" opacity=".52" font-family="'Microsoft YaHei',sans-serif">ANYUAN</text>
+
+    <text x="720" y="604" font-size="20" letter-spacing="4" opacity=".74">老城</text>
+    <text x="720" y="623" font-size="10" letter-spacing="1.5" opacity=".5" font-family="'Microsoft YaHei',sans-serif">OLD TOWN</text>
+
+    <text x="456" y="618" font-size="24" letter-spacing="5" opacity=".65">湘东</text>
+    <text x="952" y="646" font-size="24" letter-spacing="5" opacity=".65">芦溪</text>
+    <text x="807" y="174" font-size="24" letter-spacing="5" opacity=".65">上栗</text>
+    <text x="675" y="946" font-size="24" letter-spacing="5" opacity=".65">莲花</text>
+
+    <text x="902" y="305" font-size="15" letter-spacing="3" opacity=".56">杨岐山</text>
+    <text x="873" y="393" font-size="14" letter-spacing="2" opacity=".5">孽龙洞</text>
+    <text x="790" y="344" font-size="13" letter-spacing="1" opacity=".58" font-family="'Microsoft YaHei',sans-serif">萍乡北站</text>
+    <text x="656" y="578" font-size="12" letter-spacing="1" opacity=".58" font-family="'Microsoft YaHei',sans-serif">萍乡站</text>
+    <text x="1022" y="759" font-size="13" letter-spacing="1" opacity=".48" font-family="'Microsoft YaHei',sans-serif">山口岩水库</text>
+    <text x="840" y="480" font-size="12" letter-spacing="2" opacity=".42" font-family="'Microsoft YaHei',sans-serif">萍水河</text>
+    <text x="1002" y="527" font-size="11" letter-spacing="1.5" opacity=".42" font-family="'Microsoft YaHei',sans-serif">沪昆高速</text>
+    <text x="584" y="556" font-size="10" letter-spacing="1.5" opacity=".4" font-family="'Microsoft YaHei',sans-serif">沪昆铁路</text>
+    <text x="1115" y="395" font-size="10" letter-spacing="1.5" opacity=".38" font-family="'Microsoft YaHei',sans-serif">320国道</text>
+  </g>
+
+  <!-- grid and edge furniture -->
+  <g stroke="#3c4d41" opacity=".17" fill="none">
+    <path d="M160 90V1050M400 90V1050M640 90V1050M880 90V1050M1120 90V1050M1360 90V1050" stroke-width=".8" stroke-dasharray="1 8"/>
+    <path d="M95 228H1505M95 456H1505M95 684H1505M95 912H1505" stroke-width=".8" stroke-dasharray="1 8"/>
+  </g>
+  <g fill="#3c4d41" opacity=".42" font-family="'Microsoft YaHei',sans-serif" font-size="10" letter-spacing="1">
+    <text x="92" y="220">27.8°N</text>
+    <text x="92" y="448">27.6°N</text>
+    <text x="92" y="676">27.4°N</text>
+    <text x="92" y="904">27.2°N</text>
+    <text x="151" y="1068">113.7°E</text>
+    <text x="390" y="1068">113.9°E</text>
+    <text x="630" y="1068">114.1°E</text>
+    <text x="870" y="1068">114.3°E</text>
+  </g>
+
+  <!-- compass -->
+  <g transform="translate(1442 160)" fill="none" stroke="#243e32" opacity=".55">
+    <circle cx="0" cy="0" r="34" stroke-width="1"/>
+    <circle cx="0" cy="0" r="25" stroke-width=".6" stroke-dasharray="2 4"/>
+    <path d="M0 -41 L7 -4 L0 0 L-7 -4 Z" fill="#243e32" stroke="none"/>
+    <path d="M0 41 L5 5 L0 0 L-5 5 Z" fill="#E9E3D4" stroke="none" stroke-width=".8"/>
+    <text x="-5" y="-50" fill="#243e32" stroke="none" font-family="'Microsoft YaHei',sans-serif" font-size="11">N</text>
+  </g>
+
+  <!-- scale -->
+  <g transform="translate(1354 1042)" opacity=".62" fill="#243e32" font-family="'Microsoft YaHei',sans-serif">
+    <path d="M0 0H130" stroke="#243e32" stroke-width="1.2"/>
+    <path d="M0 -4V4M65 -4V4M130 -4V4" stroke="#243e32" stroke-width="1.2"/>
+    <text x="0" y="18" font-size="9" letter-spacing="1">0</text>
+    <text x="55" y="18" font-size="9" letter-spacing="1">10</text>
+    <text x="116" y="18" font-size="9" letter-spacing="1">20 KM</text>
+    <text x="-6" y="-12" font-size="8" letter-spacing="2">示意图 · 非导航比例</text>
+  </g>
+
+  <!-- edge grain -->
+  <rect x=".5" y=".5" width="1599" height="1139" fill="none" stroke="#243e32" stroke-opacity=".32" stroke-width="1"/>
+</svg>
+
