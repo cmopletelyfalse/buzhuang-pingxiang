@@ -1880,7 +1880,7 @@ function startCarousel() {
   state.slideTimer = setInterval(() => {
     if (document.hidden) return;
     setSlide((state.slideIndex + 1) % heroSlides.length);
-  }, 7000);
+  }, 5000);
 }
 
 function setSlide(index) {
