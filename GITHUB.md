@@ -22,7 +22,7 @@ CREDITS.md
 ```bash
 git init
 git add .
-git commit -m "feat: 不装萍乡 VOL.02 上线版"
+git commit -m "feat: 寻味萍乡 VOL.02 上线版"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git push -u origin main
@@ -92,7 +92,7 @@ services:
 
 ## 5. 仓库建议设置
 
-- Description：`不装萍乡 · 江西萍乡独立旅行指南 VOL.02`
+- Description：`寻味萍乡 · 江西萍乡独立旅行指南 VOL.02`
 - Topics：`pingxiang`、`jiangxi`、`travel-guide`、`wugongshan`、`leaflet`
 - 开启 Issues，方便收集纠错
 - 不要提交 `release/`、`.env`、node_modules；`.gitignore` 已处理
