@@ -9104,3 +9104,64 @@ a.visit-nav:hover {
   font-size: 8px;
   line-height: 1;
 }
+
+/* 第五轮 · 首页只保留站名与四个竖排主题 */
+.portal-theme-rail {
+  position: absolute;
+  z-index: 6;
+  right: clamp(18px, 4.6vw, 76px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(14px, 2.4vw, 34px);
+}
+
+.portal-theme-link {
+  display: inline-block;
+  padding: 14px 10px;
+  color: rgba(251, 248, 241, 0.86);
+  border-top: 1px solid rgba(251, 248, 241, 0.38);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  transition: color .25s, border-color .25s;
+}
+
+.portal-theme-link:hover { color: var(--white); border-color: var(--chili); }
+.portal-theme-link .portal-theme-no {
+  display: inline-block;
+  margin-block-end: 10px;
+  color: var(--chili);
+  font-size: 8px;
+  letter-spacing: .08em;
+  vertical-align: top;
+}
+.portal-theme-link strong {
+  display: inline;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.9vw, 28px);
+  font-weight: 600;
+  letter-spacing: .16em;
+}
+.portal-theme-link em {
+  display: inline;
+  margin-block-start: 10px;
+  color: rgba(251, 248, 241, 0.58);
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: .14em;
+}
+
+@media (max-width: 900px) {
+  .portal-theme-rail {
+    position: static;
+    transform: none;
+    justify-content: center;
+    align-items: flex-start;
+    margin: 26px auto 0;
+    padding-bottom: 24px;
+    gap: clamp(10px, 4vw, 24px);
+  }
+  .portal-theme-link { padding: 10px 7px; }
+  .portal-theme-link strong { font-size: clamp(16px, 4.2vw, 22px); }
+}
