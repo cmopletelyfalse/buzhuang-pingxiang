@@ -93,12 +93,197 @@ export const ratingDimensions = {
   facility: ['便利程度', '信息清晰', '衔接效率', '舒适程度'],
 };
 
+export const mapLayers = [
+  {
+    "id": "history",
+    "index": "01",
+    "name": "历史文化",
+    "full": "历史文化与地方记忆",
+    "short": "历史",
+    "color": "#97603c",
+    "note": "工运、花炮、博物馆与红色历史"
+  },
+  {
+    "id": "nature",
+    "index": "02",
+    "name": "自然户外",
+    "full": "自然户外与景区",
+    "short": "自然",
+    "color": "#356a50",
+    "note": "山野、溶洞、跨市山岳与游客服务"
+  },
+  {
+    "id": "civic",
+    "index": "03",
+    "name": "市民生活",
+    "full": "市民生活与城市服务",
+    "short": "生活",
+    "color": "#4b6372",
+    "note": "商场、公园、老街、广场与交通"
+  },
+  {
+    "id": "food",
+    "index": "04",
+    "name": "餐饮消费",
+    "full": "餐饮消费与市井味道",
+    "short": "餐饮",
+    "color": "#bf4530",
+    "note": "早餐、餐馆、夜宵与地方菜"
+  }
+];
+
+export const themes = [
+  {
+    "id": "sound",
+    "index": "01",
+    "name": "寻声萍乡",
+    "subtitle": "花炮",
+    "en": "SOUND / FIREWORKS",
+    "tag": "SHANGLI FIREWORKS / 01",
+    "accent": "#b3472f",
+    "mapLayer": "history",
+    "image": "assets/img/shangli-fireworks.jpg",
+    "imageAlt": "上栗夜空中的烟花与观看人群（人民网公开报道图）",
+    "imageNote": "人民网公开报道图；上栗烟花活动，主题氛围图；授权待确认。",
+    "title": "寻声萍乡：<br />烟花响过，县城还在。",
+    "intro": "上栗的花炮不只是节庆符号，也是一条产业、手艺和县城生活的线索。先从博览园理解它，再决定要不要为一场烟花多留半天。",
+    "longIntro": "“寻声”不是带你追每一场烟花，而是先弄清楚花炮在上栗意味着什么：它如何被制作、如何成为产业、又如何被放进一座县城的文化叙事。主题页把地点、故事和地图入口放在一起，不把花炮简单当成夜景背景。",
+    "pointIds": [
+      "shangli-fireworks-expo"
+    ],
+    "storyIds": [
+      "fireworks-shangli"
+    ],
+    "routeIds": [],
+    "officialLinks": []
+  },
+  {
+    "id": "taste",
+    "index": "02",
+    "name": "寻味萍乡",
+    "subtitle": "辣都",
+    "en": "TASTE / SPICE",
+    "tag": "LOCAL TASTE / 02",
+    "accent": "#bf4530",
+    "mapLayer": "food",
+    "image": "assets/img/hero-food.jpg",
+    "imageAlt": "铁锅中翻炒的青椒与肉片",
+    "imageNote": "Wikimedia Commons 示意菜图；非当次实拍。",
+    "title": "寻味萍乡：<br />辣是入口，不是全部。",
+    "intro": "小炒肉、莲花血鸭、炒粉和早餐粉面，是理解萍乡日常的一组入口。先认识做法和吃法，再按自己的口味找店。",
+    "longIntro": "萍乡的“辣”不是一个统一标准。小炒肉讲究煸香和辣椒，莲花血鸭有自己的做法，早餐则可能是一碗粉。主题页先讲清楚这些味道的差别，再把餐馆、早餐带和夜宵带放回地图，避免把所有“辣”混成一类。",
+    "pointIds": [
+      "huangai-ecofood",
+      "night-food-belt",
+      "breakfast-belt",
+      "west-gate-breakfast",
+      "station-breakfast",
+      "lotus-blood-duck"
+    ],
+    "storyIds": [
+      "pingxiang-stirfry",
+      "food-three-ways"
+    ],
+    "routeIds": [
+      "spice-night",
+      "one-day-city"
+    ],
+    "officialLinks": []
+  },
+  {
+    "id": "nature",
+    "index": "03",
+    "name": "寻色萍乡",
+    "subtitle": "户外",
+    "en": "COLOR / OUTDOORS",
+    "tag": "WUGONG OUTDOORS / 03",
+    "accent": "#356a50",
+    "mapLayer": "nature",
+    "image": "assets/img/wugongshan-ridge.jpg",
+    "imageAlt": "武功山绿色高山草甸与山脊",
+    "imageNote": "Wikimedia Commons 实景照片；非当次实拍。",
+    "title": "寻色萍乡：<br />上山之前，先看天气。",
+    "intro": "武功山、孽龙洞和周边山岳构成萍乡的户外一面。草甸、山脊和溶洞各有走法，先把天气、开放范围和下撤条件说清楚。",
+    "longIntro": "“寻色”不是一张风景榜单，而是把山野的层次分开：武功山的高山草甸、孽龙洞的地下空间、羊狮慕这样的跨市山岳，以及游客中心这类服务节点。它们都属于自然户外图层，但交通、风险和适合人群并不相同。",
+    "pointIds": [
+      "wugongshan-summit",
+      "wugongshan-meadow",
+      "fayunjie",
+      "longshan-village",
+      "nielong-cave",
+      "yangshimu",
+      "wugongshan-visitor-center"
+    ],
+    "storyIds": [
+      "wugong-weather",
+      "wugong-safety"
+    ],
+    "routeIds": [
+      "pingxiang-48h"
+    ],
+    "officialLinks": [
+      {
+        "label": "武功山风景名胜区官网",
+        "url": "http://www.wugongshan.cn/",
+        "note": "景区公告、索道与开放信息入口"
+      }
+    ]
+  },
+  {
+    "id": "memory",
+    "index": "04",
+    "name": "寻忆萍乡",
+    "subtitle": "工运",
+    "en": "MEMORY / LABOR HISTORY",
+    "tag": "ANYUAN MEMORY / 04",
+    "accent": "#97603c",
+    "mapLayer": "history",
+    "image": "assets/img/anyuan-memorial-official.jpg",
+    "imageAlt": "安源路矿工人运动纪念馆（萍乡市文旅局公开资料图）",
+    "imageNote": "萍乡市文旅局公开资料图；授权待确认。",
+    "title": "寻忆萍乡：<br />从矿井、铁路到广场。",
+    "intro": "安源不只有一座纪念馆。矿井、铁路、工人俱乐部和城市广场，把工运历史放回一座工业城市的空间里。",
+    "longIntro": "“寻忆”不是把红色历史做成打卡清单，而是从安源开始，理解煤矿、铁路和工人住区如何塑造萍乡。纪念馆负责解释事件，旧址负责提供空间线索，秋收起义广场和博物馆则把记忆延伸到城市今天。",
+    "pointIds": [
+      "anyuan-memorial",
+      "zongpingxiang",
+      "anyuan-club",
+      "anyuan-office",
+      "old-railway-station",
+      "qiushou-square",
+      "pingxiang-museum",
+      "lianhua-one-gun",
+      "qiushou-martyrs"
+    ],
+    "storyIds": [
+      "anyuan-1922",
+      "anyuan-industrial"
+    ],
+    "routeIds": [
+      "anyuan-memory",
+      "city-walk"
+    ],
+    "officialLinks": [
+      {
+        "label": "安源路矿工人运动纪念馆官网",
+        "url": "http://www.ayjng.cn/",
+        "note": "馆方公开信息与展览动态"
+      },
+      {
+        "label": "萍乡市文旅 · 安源纪念馆",
+        "url": "http://www.pxwly.cn/show/pavilion/detail?id=2185&nodeId=2698",
+        "note": "萍乡市文旅局公开页面"
+      }
+    ]
+  }
+];
+
 export const points = [
   {
     "id": "wugongshan-summit",
     "name": "武功山金顶",
     "en": "WUGONG SUMMIT",
-    "layer": "outdoor",
+    "layer": "nature",
     "status": "official",
     "sourceType": "official",
     "openStatus": "unknown",
@@ -162,13 +347,16 @@ export const points = [
         "url": "https://tw.trip.com/moments/detail/yichun-743-153823062/",
         "kind": "笔记"
       }
-    ]
+    ],
+    "mapLayer": "nature",
+    "themeId": "nature",
+    "mapTag": "金顶"
   },
   {
     "id": "wugongshan-meadow",
     "name": "高山草甸观景带",
     "en": "ALPINE MEADOW",
-    "layer": "outdoor",
+    "layer": "nature",
     "status": "official",
     "sourceType": "official",
     "openStatus": "unknown",
@@ -223,13 +411,16 @@ export const points = [
         "url": "https://tw.trip.com/moments/detail/luxi-1445977-140824286/",
         "kind": "笔记"
       }
-    ]
+    ],
+    "mapLayer": "nature",
+    "themeId": "nature",
+    "mapTag": "高山草甸"
   },
   {
     "id": "fayunjie",
     "name": "发云界（未开发区域）",
     "en": "FAYUN RIDGE",
-    "layer": "outdoor",
+    "layer": "nature",
     "status": "pending",
     "sourceType": "official",
     "openStatus": "closed",
@@ -272,13 +463,16 @@ export const points = [
     "checked": "2026-12-01（资料核验，非实地）",
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "nature",
+    "themeId": "nature",
+    "mapTag": "未开发区域"
   },
   {
     "id": "longshan-village",
     "name": "龙山村（未核实线索）",
     "en": "LONGSHAN VILLAGE",
-    "layer": "outdoor",
+    "layer": "nature",
     "status": "local",
     "sourceType": "local",
     "openStatus": "unknown",
@@ -321,7 +515,10 @@ export const points = [
     "checked": "2026-12-01（仅资料检索）",
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "nature",
+    "themeId": "nature",
+    "mapTag": "登山口"
   },
   {
     "id": "anyuan-memorial",
@@ -391,7 +588,10 @@ export const points = [
         "url": "https://tw.trip.com/moments/detail/anfu-2376-142584233/",
         "kind": "笔记"
       }
-    ]
+    ],
+    "mapLayer": "history",
+    "themeId": "memory",
+    "mapTag": "纪念馆"
   },
   {
     "id": "zongpingxiang",
@@ -450,7 +650,10 @@ export const points = [
     "checked": "2026-11-18（演示）",
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "history",
+    "themeId": "memory",
+    "mapTag": "矿井"
   },
   {
     "id": "anyuan-club",
@@ -509,7 +712,10 @@ export const points = [
     "checked": "2026-11-18（演示）",
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "history",
+    "themeId": "memory",
+    "mapTag": "旧址"
   },
   {
     "id": "anyuan-office",
@@ -559,7 +765,10 @@ export const points = [
     "checked": "尚未核验",
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "history",
+    "themeId": "memory",
+    "mapTag": "工业遗产"
   },
   {
     "id": "old-railway-station",
@@ -610,7 +819,10 @@ export const points = [
     "checked": "尚未核验",
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "history",
+    "themeId": "memory",
+    "mapTag": "铁路"
   },
   {
     "id": "nanzheng-street",
@@ -680,7 +892,10 @@ export const points = [
         "url": "https://tw.trip.com/moments/poi-pingxiang-nanzheng-street-historical-and-cultural-street-148685782",
         "kind": "笔记"
       }
-    ]
+    ],
+    "mapLayer": "civic",
+    "themeId": null,
+    "mapTag": "老街"
   },
   {
     "id": "qiushou-square",
@@ -750,7 +965,10 @@ export const points = [
         "url": "https://tw.trip.com/moments/poi-pingxiang-nanzheng-street-historical-and-cultural-street-148685782",
         "kind": "笔记"
       }
-    ]
+    ],
+    "mapLayer": "history",
+    "themeId": "memory",
+    "mapTag": "广场"
   },
   {
     "id": "pingxiang-museum",
@@ -820,7 +1038,10 @@ export const points = [
         "url": "https://tw.trip.com/moments/detail/anfu-2376-142584233/",
         "kind": "笔记"
       }
-    ]
+    ],
+    "mapLayer": "history",
+    "themeId": "memory",
+    "mapTag": "博物馆"
   },
   {
     "id": "breakfast-belt",
@@ -871,7 +1092,10 @@ export const points = [
     "ratingScope": "片区级演示评分，不是单一店铺评分。",
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "food",
+    "themeId": "taste",
+    "mapTag": "早餐"
   },
   {
     "id": "west-gate-breakfast",
@@ -922,7 +1146,10 @@ export const points = [
     },
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "food",
+    "themeId": "taste",
+    "mapTag": "早餐"
   },
   {
     "id": "station-breakfast",
@@ -972,7 +1199,10 @@ export const points = [
     },
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "food",
+    "themeId": "taste",
+    "mapTag": "早餐"
   },
   {
     "id": "wugongshan-visitor-center",
@@ -1041,7 +1271,10 @@ export const points = [
         "url": "https://tw.trip.com/moments/detail/luxi-1445977-140824286/",
         "kind": "笔记"
       }
-    ]
+    ],
+    "mapLayer": "nature",
+    "themeId": "nature",
+    "mapTag": "游客中心"
   },
   {
     "id": "night-food-belt",
@@ -1103,7 +1336,10 @@ export const points = [
         "kind": "点评",
         "rating": 4
       }
-    ]
+    ],
+    "mapLayer": "food",
+    "themeId": "taste",
+    "mapTag": "夜宵"
   },
   {
     "id": "lotus-blood-duck",
@@ -1153,7 +1389,10 @@ export const points = [
     "checked": "尚未核验",
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "food",
+    "themeId": "taste",
+    "mapTag": "地方菜"
   },
   {
     "id": "yangqi-temple",
@@ -1212,7 +1451,10 @@ export const points = [
     "checked": "2026-11-10（演示）",
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "history",
+    "themeId": null,
+    "mapTag": "宗教文化"
   },
   {
     "id": "nielong-cave",
@@ -1280,7 +1522,10 @@ export const points = [
         "url": "https://tw.trip.com/moments/detail/luxi-1445977-150839557/",
         "kind": "笔记"
       }
-    ]
+    ],
+    "mapLayer": "nature",
+    "themeId": "nature",
+    "mapTag": "溶洞"
   },
   {
     "id": "pingxiang-station",
@@ -1319,7 +1564,10 @@ export const points = [
     "checked": "2026-11-15（演示）",
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "civic",
+    "themeId": null,
+    "mapTag": "交通"
   },
   {
     "id": "pingxiang-north",
@@ -1358,7 +1606,10 @@ export const points = [
     "checked": "2026-11-15（演示）",
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "civic",
+    "themeId": null,
+    "mapTag": "交通"
   },
   {
     "id": "huangai-ecofood",
@@ -1428,7 +1679,10 @@ export const points = [
         "kind": "点评",
         "rating": 4.4
       }
-    ]
+    ],
+    "mapLayer": "food",
+    "themeId": "taste",
+    "mapTag": "餐馆"
   },
   {
     "id": "lianhua-one-gun",
@@ -1476,7 +1730,10 @@ export const points = [
     },
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "history",
+    "themeId": "memory",
+    "mapTag": "红色历史"
   },
   {
     "id": "qiushou-martyrs",
@@ -1524,7 +1781,210 @@ export const points = [
     },
     "rating": null,
     "reviews": [],
-    "notes": []
+    "notes": [],
+    "mapLayer": "history",
+    "themeId": "memory",
+    "mapTag": "红色历史"
+  },
+  {
+    "id": "shangli-fireworks-expo",
+    "name": "上栗县花炮文化博览园",
+    "en": "SHANGLI FIREWORKS CULTURE EXPO",
+    "layer": "history",
+    "mapLayer": "history",
+    "mapTag": "花炮文化",
+    "themeId": "sound",
+    "status": "local",
+    "sourceType": "local",
+    "openStatus": "open",
+    "positionPrecision": "area",
+    "pos": [
+      860,
+      190
+    ],
+    "geo": [
+      113.82,
+      27.88
+    ],
+    "geoNote": "依据公开地址（通城大道与杨岐山大道交叉口往南约150米）与地图近似，未现场核验。",
+    "access": {
+      "note": "从上栗县城打车/公交前往；具体班次以当地导航为准。"
+    },
+    "visit": {
+      "hours": "09:00–22:00（携程公开页面，2026-12-04 查看）",
+      "ticket": "以现场或平台当日信息为准；部分体验项目另计。",
+      "entrance": "上栗县通城大道与杨岐山大道交叉口往南约150米。",
+      "avoid": "烟花燃放受天气和禁燃规定影响，室内展馆与户外园区开放范围请分开确认。",
+      "source": "携程景点公开页面（2026-12-04 查看）",
+      "sourceUrl": "https://you.ctrip.com/sight/shangli2403/141034206.html",
+      "checked": "2026-12-04 核验公开页面"
+    },
+    "district": "上栗县 · 花炮文化博览园",
+    "image": "assets/img/shangli-fireworks.jpg",
+    "imageAlt": "上栗夜空中的烟花与观看人群（人民网公开报道图）",
+    "imageNote": "人民网公开报道图；上栗烟花活动实景，不是博览园建筑；授权待确认。",
+    "tagline": "上栗是花炮主产区之一。博览园把花炮历史、制作技艺和产业线索放在一起讲。",
+    "reason": "如果只把上栗理解成“放烟花的地方”，会错过它的产业和手艺。博览园适合作为理解花炮文化的入口；具体展馆开放、体验项目和燃放安排要以现场为准。",
+    "duration": "1.5–2.5 小时",
+    "transport": "从上栗县城打车或公交前往；从萍乡市区出发需预留跨县交通时间。",
+    "cost": "以现场或平台当日票价为准。",
+    "crowd": [
+      "对民俗和手艺感兴趣",
+      "带长辈或孩子",
+      "雨天备选"
+    ],
+    "fieldNote": "花炮是上栗的产业记忆，也是需要安全边界的体验。看展、看制作可以，燃放请遵守当地规定。",
+    "source": "携程景点公开页面（2026-12-04 查看）",
+    "sourceUrl": "https://you.ctrip.com/sight/shangli2403/141034206.html",
+    "checked": "2026-12-04 核验公开页面",
+    "rating": null,
+    "reviews": null,
+    "notes": [],
+    "address": "上栗县通城大道与杨岐山大道交叉口往南约150米"
+  },
+  {
+    "id": "yangshimu",
+    "name": "羊狮慕景区",
+    "en": "YANGSHIMU SCENIC AREA",
+    "layer": "outdoor",
+    "mapLayer": "nature",
+    "mapTag": "跨市景区",
+    "themeId": "nature",
+    "status": "pending",
+    "sourceType": "unverified",
+    "openStatus": "unknown",
+    "positionPrecision": "area",
+    "pos": [
+      980,
+      330
+    ],
+    "geo": [
+      114.36,
+      27.42
+    ],
+    "geoNote": "位于吉安市安福县，按公开地图近似定位；跨市景区，未独立核验。",
+    "access": {
+      "note": "从萍乡出发需跨市，车程和接驳以当天导航及景区公告为准。"
+    },
+    "visit": null,
+    "district": "吉安市安福县 · 羊狮慕",
+    "image": "",
+    "imageAlt": "羊狮慕景区",
+    "imageNote": "暂无可靠实拍，待补图。",
+    "tagline": "武功山相邻的跨市山岳景区。风景线索成立，但从萍乡出发的交通和开放信息仍需单独核对。",
+    "reason": "羊狮慕常和武功山放在同一片山域里讨论，但它行政上属于安福县。把它标在地图上，是为了让“周边山岳”有一条可查的线索，不是把它当成萍乡市区景点。",
+    "duration": "通常需要单独安排半天以上",
+    "transport": "从萍乡出发跨市，建议先查当天导航、景区接驳和开放公告。",
+    "cost": "以景区当日公告为准。",
+    "crowd": [
+      "自驾",
+      "已走过武功山",
+      "愿意跨市安排"
+    ],
+    "fieldNote": "跨市景区不能按萍乡本地景点估算时间。未核验前，不建议直接排进紧凑行程。",
+    "source": "公开旅游资料与地图检索；未独立核验",
+    "sourceUrl": "",
+    "checked": "2026-12-04 资料核验（未实地走访）",
+    "rating": null,
+    "reviews": null,
+    "notes": [],
+    "address": "吉安市安福县羊狮慕景区（以景区入口为准）"
+  },
+  {
+    "id": "run-da-mall",
+    "name": "润达国际购物中心",
+    "en": "RUNDA INTERNATIONAL MALL",
+    "layer": "city",
+    "mapLayer": "civic",
+    "mapTag": "商场",
+    "themeId": null,
+    "status": "pending",
+    "sourceType": "unverified",
+    "openStatus": "open",
+    "positionPrecision": "area",
+    "pos": [
+      560,
+      430
+    ],
+    "geo": [
+      113.855,
+      27.638
+    ],
+    "geoNote": "按公开地址与地图近似定位，未现场核验；商场入口以现场为准。",
+    "access": {
+      "note": "位于安源区建设路一带，公交/打车前往；具体出入口以现场为准。"
+    },
+    "visit": null,
+    "district": "安源区 · 建设路",
+    "image": "",
+    "imageAlt": "润达国际购物中心",
+    "imageNote": "暂无可靠实拍，待补图。",
+    "tagline": "本地人会去的商场与休憩点，适合雨天、等车或补给，不是传统景区。",
+    "reason": "旅行不只有景区。商场是本地生活的一类坐标：吃饭、买补给、躲雨、吹空调。先把它作为城市服务点标出来，具体店铺和营业时间以现场为准。",
+    "duration": "30–90 分钟",
+    "transport": "市区公交或打车；具体入口和停车以现场为准。",
+    "cost": "按消费",
+    "crowd": [
+      "雨天备选",
+      "需要补给",
+      "带孩子"
+    ],
+    "fieldNote": "商场是市民生活点，不是旅游景点；不要把它和武功山、孽龙洞混在同一类推荐里。",
+    "source": "公开地图检索；未独立核验",
+    "sourceUrl": "",
+    "checked": "2026-12-04 资料核验（未实地走访）",
+    "rating": null,
+    "reviews": null,
+    "notes": [],
+    "address": "安源区建设路（具体入口以现场为准）"
+  },
+  {
+    "id": "ehu-park",
+    "name": "鹅湖公园",
+    "en": "EHU PARK",
+    "layer": "city",
+    "mapLayer": "civic",
+    "mapTag": "公园",
+    "themeId": null,
+    "status": "pending",
+    "sourceType": "unverified",
+    "openStatus": "open",
+    "positionPrecision": "area",
+    "pos": [
+      600,
+      460
+    ],
+    "geo": [
+      113.884,
+      27.626
+    ],
+    "geoNote": "按公开地址与地图近似定位，未现场核验；入口以现场为准。",
+    "access": {
+      "note": "位于安源区公园路一带，公交/打车前往；开放时间以现场公告为准。"
+    },
+    "visit": null,
+    "district": "安源区 · 公园路",
+    "image": "",
+    "imageAlt": "鹅湖公园",
+    "imageNote": "暂无可靠实拍，待补图。",
+    "tagline": "市区里的公园和休憩空间。适合散步、看本地人的日常，不是“必去景点”。",
+    "reason": "如果行程还有空档，公园比赶下一个景点更像萍乡的日常。这里适合慢走、歇脚，看看本地人怎么使用城市空间。",
+    "duration": "40–90 分钟",
+    "transport": "市区公交或打车；具体入口以现场为准。",
+    "cost": "免费（以现场公告为准）",
+    "crowd": [
+      "慢旅行",
+      "带长辈",
+      "行程空档"
+    ],
+    "fieldNote": "公园是市民生活空间，不承诺景观等级；请按现场开放时间和游园规定使用。",
+    "source": "公开地图检索；未独立核验",
+    "sourceUrl": "",
+    "checked": "2026-12-04 资料核验（未实地走访）",
+    "rating": null,
+    "reviews": null,
+    "notes": [],
+    "address": "安源区公园路（具体入口以现场为准）"
   }
 ];
 
@@ -2611,6 +3071,71 @@ export const stories = [
     ],
     "disclaimer": "本文为户外安全科普，不构成专业领队或救援建议。请根据自身情况谨慎决策。",
     "reviews": null
+  },
+  {
+    "id": "fireworks-shangli",
+    "category": "culture",
+    "categoryLabel": "民俗与地方文化",
+    "title": "上栗花炮：一支烟花背后的手艺与县城",
+    "subtitle": "从“花炮故里”到花炮文化博览园，理解上栗除了烟花还有一条产业与生活线。",
+    "cover": "assets/img/shangli-fireworks.jpg",
+    "coverAlt": "上栗夜空中的烟花与观看人群（人民网公开报道图）",
+    "coverNote": "人民网公开报道图；授权待确认。",
+    "date": "2026-12-04",
+    "read": "6 分钟",
+    "trail": {
+      "label": "把花炮地点放进地图",
+      "href": "#/theme/sound"
+    },
+    "author": "编辑部",
+    "featured": true,
+    "lead": "上栗的花炮不只是一场节庆表演。它背后有制作手艺、家庭作坊、产业园区，也有一座县城如何把“花炮故里”讲给外来者听的问题。",
+    "body": [
+      {
+        "type": "p",
+        "text": "上栗县位于萍乡北部，花炮是当地长期存在的产业和民俗。公开报道里，上栗被称为“花炮故里”；这个称呼既指向历史，也指向今天仍在运转的生产、销售和节庆活动。"
+      },
+      {
+        "type": "h2",
+        "text": "先看手艺，再看烟花"
+      },
+      {
+        "type": "p",
+        "text": "花炮制作包含纸筒、装药、引线、封装等多道工序。对游客来说，博览园的价值不是“打卡一个烟花拍照点”，而是把花炮的历史、制作技艺和产业变化放在同一个展陈里。上栗县花炮文化博览园公开介绍中提到花炮文化博物馆、制作技艺馆和产业馆等展区。"
+      },
+      {
+        "type": "p",
+        "text": "需要说明的是，花炮涉及易燃易爆物品。哪些区域能看、哪些体验能参加，必须以园区当天安排和安全规定为准；不要自行携带或燃放。"
+      },
+      {
+        "type": "h2",
+        "text": "把上栗放回萍乡的行程里"
+      },
+      {
+        "type": "p",
+        "text": "上栗在萍乡市区以北，和武功山、安源不在同一个方向。它更适合单独安排半天，或者作为从上栗北上的顺路点。若行程只有一两天，不必为了“集齐主题”硬加；把它留到对花炮文化真正感兴趣的时候。"
+      },
+      {
+        "type": "p",
+        "text": "地图上把花炮文化博览园放在“历史文化”图层，是为了说明它和工运历史同属地方文化记忆；但在主题页里，它属于“寻声萍乡——花炮”，不与武功山、孽龙洞等自然景区混为一类。"
+      }
+    ],
+    "sources": [
+      {
+        "label": "人民网 · 江西上栗：满城烟花共欢腾",
+        "url": "http://m.people.cn/n4/2024/1002/c1491-21257647.html"
+      },
+      {
+        "label": "中国网 · 上栗：“花炮故里”释放影像光彩",
+        "url": "http://news.china.com.cn/txt/2025-11/04/content_118159251.htm"
+      },
+      {
+        "label": "携程 · 上栗县花炮文化博览园",
+        "url": "https://you.ctrip.com/sight/shangli2403/141034206.html"
+      }
+    ],
+    "disclaimer": "本文依据公开报道与平台页面整理；花炮生产、展馆开放和燃放规定请以当地官方公告为准。",
+    "reviews": null
   }
 ];
 
@@ -2650,11 +3175,28 @@ export const anyuanTopic = {
 };
 
 export const storyCategories = [
-  { id: 'all', label: '全部' },
-  { id: 'history', label: '工业与工运' },
-  { id: 'food', label: '饮食与地方文化' },
-  { id: 'outdoor', label: '山野与户外' },
+  {
+    "id": "all",
+    "label": "全部"
+  },
+  {
+    "id": "history",
+    "label": "工业与工运"
+  },
+  {
+    "id": "food",
+    "label": "饮食与地方文化"
+  },
+  {
+    "id": "outdoor",
+    "label": "山野与户外"
+  },
+  {
+    "id": "culture",
+    "label": "民俗与地方文化"
+  }
 ];
+
 
 export const transportGuides = [
   {
@@ -3015,8 +3557,16 @@ export const photoCredits = [
     "license": "用户生成内容，授权待确认",
     "note": "龙山村反穿路线山脊",
     "url": "https://tw.trip.com/moments/detail/luxi-1445977-149185198/"
+  },
+  {
+    "file": "上栗烟花（人民网）",
+    "author": "人民网",
+    "license": "公开报道图，授权待确认",
+    "note": "上栗花炮文化主题图",
+    "url": "http://m.people.cn/n4/2024/1002/c1491-21257647.html"
   }
 ];
+
 
 
 
@@ -3060,6 +3610,12 @@ export const pointOverall = (point) => {
 export const routesForPoint = (pointId) => routes.filter((r) => r.stops.some((s) => s.pointId === pointId));
 
 export const countByLayer = (layerId) => points.filter((p) => p.layer === layerId).length;
+export const getMapLayer = (id) => mapLayers.find((l) => l.id === id);
+export const getTheme = (id) => themes.find((t) => t.id === id);
+export const countByMapLayer = (id) => points.filter((p) => p.mapLayer === id).length;
+export const pointsForTheme = (id) => points.filter((p) => p.themeId === id);
+export const storiesForTheme = (theme) => stories.filter((s) => theme.storyIds?.includes(s.id));
+export const routesForTheme = (theme) => routes.filter((r) => theme.routeIds?.includes(r.id));
 
 
 
