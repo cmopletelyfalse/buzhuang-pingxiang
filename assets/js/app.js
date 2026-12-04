@@ -1,5 +1,5 @@
 /* =========================================================
-   不装萍乡 · 应用层
+   寻味萍乡 · 应用层
    Hash 路由 + 原生组件模板 + 真实交互。无第三方运行时依赖。
    ========================================================= */
 
@@ -532,7 +532,7 @@ function renderHome() {
   const latestStories = [...stories].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
 
   app.innerHTML = `
-  <section class="hero hero-portal" aria-label="不装萍乡首页">
+  <section class="hero hero-portal" aria-label="寻味萍乡首页">
     <div class="hero-slides">
       ${heroSlides.map((slide, i) => `<div class="hero-slide ${i === 0 ? 'is-active' : ''}" data-slide-index="${i}">
         <img src="${slide.src}" alt="${esc(slide.alt)}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} />
@@ -540,8 +540,8 @@ function renderHome() {
     </div>
     <div class="hero-inner">
       <div class="portal-center">
-        <div class="portal-seal" aria-hidden="true"><span>不</span></div>
-        <h1>不装萍乡</h1>
+        <div class="portal-seal" aria-hidden="true"><span>寻</span></div>
+        <h1>寻味萍乡</h1>
       </div>
       <nav class="portal-theme-rail" aria-label="四大主题">
         ${themes.map((theme) => `<a class="portal-theme-link" href="#/theme/${theme.id}">
@@ -1794,17 +1794,17 @@ function updateChrome(page) {
 
 function pageTitle(page) {
   const titles = {
-    home: '不装萍乡 · 独立城市旅行指南',
-    explore: '萍乡综合探索地图 · 不装萍乡',
-    routes: '旅行路线 · 不装萍乡',
-    theme: '四大主题 · 不装萍乡',
-    route: '路线详情 · 不装萍乡',
-    stories: '萍乡故事 · 不装萍乡',
-    topic: '安源：从煤矿、铁路到工人运动 · 不装萍乡',
-    story: '阅读 · 不装萍乡',
-    tools: '实用工具 · 不装萍乡',
-    about: '数据与图片来源 · 不装萍乡',
-    404: '页面不存在 · 不装萍乡',
+    home: '寻味萍乡 · 独立城市旅行指南',
+    explore: '萍乡综合探索地图 · 寻味萍乡',
+    routes: '旅行路线 · 寻味萍乡',
+    theme: '四大主题 · 寻味萍乡',
+    route: '路线详情 · 寻味萍乡',
+    stories: '萍乡故事 · 寻味萍乡',
+    topic: '安源：从煤矿、铁路到工人运动 · 寻味萍乡',
+    story: '阅读 · 寻味萍乡',
+    tools: '实用工具 · 寻味萍乡',
+    about: '数据与图片来源 · 寻味萍乡',
+    404: '页面不存在 · 寻味萍乡',
   };
   return titles[page] || titles.home;
 }
