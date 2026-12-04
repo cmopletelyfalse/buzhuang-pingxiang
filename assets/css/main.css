@@ -8747,3 +8747,360 @@ a.visit-nav:hover {
 .portal-advice .advice-text small {
   color: rgba(251, 248, 241, 0.5);
 }
+
+/* =========================================================
+   ROUND 4 · 四大主题 / 综合地图 / 首页地图预览
+   ========================================================= */
+
+/* 首页只保留简洁菜单栏：移除旧的搜索与顶部小标题后，
+   让照片门户和四主题获得更完整的视觉空间。 */
+.site-header .header-search { display: none !important; }
+.hero-top { display: none !important; }
+
+.home-map-section {
+  padding-block: clamp(48px, 7vw, 92px);
+  background: var(--paper-soft);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.home-map-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+  gap: clamp(20px, 5vw, 72px);
+  align-items: end;
+  margin-bottom: 26px;
+}
+
+.home-map-head h2 {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 4rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.home-map-head p {
+  max-width: 470px;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.95;
+}
+
+.home-map-frame {
+  position: relative;
+  height: clamp(300px, 42vw, 470px);
+  overflow: hidden;
+  background: #ded6c4;
+  border: 1px solid var(--line);
+}
+
+.home-map-canvas { position: absolute; inset: 0; }
+
+.home-map-frame .leaflet-container { background: #e7dfcf; }
+
+.home-map-overlay {
+  position: absolute;
+  z-index: 500;
+  left: clamp(14px, 2.2vw, 26px);
+  bottom: clamp(14px, 2.2vw, 26px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px;
+  color: var(--white);
+  background: rgba(14, 30, 24, 0.72);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+.home-map-overlay > span {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: rgba(251, 248, 241, 0.72);
+  white-space: nowrap;
+}
+
+.home-map-overlay .btn { pointer-events: auto; white-space: nowrap; }
+
+.home-map-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 22px;
+  margin-top: 16px;
+  color: var(--ink-3);
+  font-size: 10px;
+}
+
+.home-map-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-map-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--layer-color);
+}
+
+.home-map-legend em {
+  color: var(--ink-3);
+  font-style: normal;
+  opacity: 0.7;
+}
+
+.home-map-legend .link-arrow { margin-left: auto; }
+
+/* 地图页不再占满整个视口；给它一个稳定的中等高度。 */
+.explore-page {
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+
+.explore-shell {
+  height: min(68vh, 700px);
+  min-height: 540px;
+}
+
+.map-panel { min-height: 540px; }
+
+/* 主题详情页 */
+.theme-hero {
+  position: relative;
+  min-height: min(68vh, 660px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  color: var(--white);
+  background: var(--forest);
+}
+
+.theme-hero > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.theme-hero-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgba(7, 20, 15, 0.92) 0%, rgba(7, 20, 15, 0.38) 58%, rgba(7, 20, 15, 0.16) 100%),
+    linear-gradient(90deg, rgba(7, 20, 15, 0.5), transparent 62%);
+}
+
+.theme-hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-block: clamp(70px, 10vh, 110px) clamp(38px, 6vh, 70px);
+}
+
+.theme-hero-index {
+  margin-top: 24px;
+  color: var(--theme-accent);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.theme-hero h1 {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 7.4vw, 7.2rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+}
+
+.theme-hero h1 span {
+  display: inline-block;
+  margin-left: 0.14em;
+  color: rgba(251, 248, 241, 0.58);
+  font-size: 0.34em;
+  letter-spacing: 0.04em;
+  vertical-align: 0.28em;
+}
+
+.theme-hero-inner > p {
+  max-width: 660px;
+  margin-top: 22px;
+  color: rgba(251, 248, 241, 0.8);
+  font-size: 13px;
+  line-height: 1.95;
+}
+
+.theme-hero-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 26px;
+  margin-top: 28px;
+  color: rgba(251, 248, 241, 0.68);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.theme-hero-meta strong { color: var(--white); font-size: 15px; margin-right: 3px; }
+.theme-hero-meta a { color: var(--white); border-bottom: 1px solid rgba(251, 248, 241, 0.4); padding-bottom: 2px; }
+
+.theme-body { padding-block: clamp(44px, 6vw, 82px); }
+
+.theme-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
+  gap: clamp(24px, 6vw, 90px);
+  padding-bottom: clamp(34px, 5vw, 58px);
+  border-bottom: 1px solid var(--line);
+}
+
+.theme-lead h2 {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.4vw, 3.2rem);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+}
+
+.theme-lead p { color: var(--ink-3); font-size: 13px; line-height: 1.95; }
+.theme-lead .link-arrow { display: inline-block; margin-top: 18px; }
+
+.theme-official {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+  gap: 28px;
+  padding-block: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.theme-official h2 { margin-top: 10px; font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1.2; }
+.theme-official-list { display: grid; gap: 10px; }
+.theme-official-list a { display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); background: var(--paper-soft); transition: border-color .25s, transform .25s; }
+.theme-official-list a:hover { border-color: var(--theme-accent); transform: translateX(3px); }
+.theme-official-list strong { font-size: 12px; color: var(--ink); }
+.theme-official-list span { grid-column: 1; color: var(--ink-3); font-size: 10px; line-height: 1.6; }
+.theme-official-list em { grid-column: 2; grid-row: 1 / span 2; color: var(--theme-accent); font-size: 9px; font-style: normal; white-space: nowrap; }
+
+.theme-section { padding-top: clamp(38px, 5vw, 62px); }
+.theme-section .section-head { margin-bottom: 24px; }
+.theme-story-section { background: var(--paper-deep); margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); }
+.theme-route-list { display: grid; gap: 12px; }
+.theme-route { display: grid; grid-template-columns: 150px 1fr auto; gap: 18px; align-items: center; padding: 10px; border: 1px solid var(--line); background: var(--paper-soft); transition: border-color .25s, transform .25s; }
+.theme-route:hover { border-color: var(--theme-accent); transform: translateX(3px); }
+.theme-route img { width: 150px; height: 92px; object-fit: cover; }
+.theme-route span { display: flex; flex-direction: column; gap: 4px; }
+.theme-route strong { font-family: var(--font-display); font-size: 1.2rem; }
+.theme-route em { color: var(--theme-accent); font-size: 9px; font-style: normal; letter-spacing: .08em; }
+.theme-route small { color: var(--ink-3); font-size: 11px; line-height: 1.7; }
+.theme-route b { color: var(--theme-accent); font-size: 16px; }
+
+.theme-map-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-top: clamp(40px, 6vw, 70px);
+  padding: clamp(24px, 4vw, 42px);
+  color: var(--white);
+  background: var(--forest);
+}
+.theme-map-cta h2 { margin-top: 10px; font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.18; }
+.theme-map-cta p { max-width: 600px; margin-top: 10px; color: rgba(251,248,241,.68); font-size: 11px; line-height: 1.9; }
+.theme-map-cta .btn { flex: 0 0 auto; }
+
+.point-theme-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 10px;
+  transition: border-color .25s, color .25s;
+}
+.point-theme-link:hover { border-color: var(--chili); color: var(--chili); }
+.point-theme-link span { font-size: 13px; }
+
+@media (max-width: 900px) {
+  .home-map-head { grid-template-columns: 1fr; gap: 14px; }
+  .home-map-frame { height: clamp(260px, 62vw, 390px); }
+  .home-map-legend { gap: 10px 16px; }
+  .home-map-legend .link-arrow { margin-left: 0; width: 100%; }
+
+  .explore-shell {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+  .map-panel { order: 1; height: 54svh; min-height: 360px; flex: 0 0 auto; }
+  .map-sidebar { order: 2; flex: 1; }
+
+  .theme-hero { min-height: 56svh; }
+  .theme-hero h1 span { display: block; margin: 12px 0 0; font-size: .24em; letter-spacing: .1em; }
+  .theme-lead, .theme-official { grid-template-columns: 1fr; gap: 18px; }
+  .theme-route { grid-template-columns: 96px 1fr auto; gap: 12px; }
+  .theme-route img { width: 96px; height: 72px; }
+  .theme-map-cta { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 560px) {
+  .home-map-frame { height: 280px; }
+  .home-map-overlay { left: 10px; bottom: 10px; right: 10px; justify-content: space-between; gap: 8px; }
+  .home-map-overlay > span { display: none; }
+  .home-map-overlay .btn { width: 100%; }
+  .explore-shell { display: flex; }
+  .map-panel { height: 48svh; min-height: 320px; }
+  .theme-hero-inner { padding-top: 86px; }
+  .theme-hero-inner > p { font-size: 12px; }
+  .theme-hero-meta { gap: 10px 16px; }
+  .theme-section .point-grid { grid-template-columns: 1fr; }
+}
+
+.panel-location-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 14px 0 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 10px;
+}
+.panel-location-row .visit-nav { margin: 0; }
+
+.footer-fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.footer-fav .save-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 8px;
+  line-height: 1;
+}
