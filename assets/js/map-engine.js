@@ -29,6 +29,7 @@ export class LeafletMap {
     this.mode = options.mode || 'explore';
     this.routePoints = options.routePoints || [];
     this.points = options.points || [];
+    this.initialBounds = options.bounds || null;
     this.onMarkerClick = options.onMarkerClick || (() => {});
     this.onViewChange = options.onViewChange || (() => {});
     this.markers = new Map();
@@ -43,6 +44,11 @@ export class LeafletMap {
       wheelPxPerZoomLevel: 90,
       preferCanvas: true,
       keyboard: true,
+      dragging: this.mode !== 'preview',
+      scrollWheelZoom: this.mode !== 'preview',
+      doubleClickZoom: this.mode !== 'preview',
+      touchZoom: this.mode !== 'preview',
+      boxZoom: this.mode !== 'preview',
     });
 
     this.tileLayer = this.L.tileLayer(OSM_TILES, {
@@ -63,28 +69,32 @@ export class LeafletMap {
 
     this.renderMarkers();
 
-    this.map.setView([27.622, 113.86], 11);
-    if (this.mode === 'route' && this.routePoints.length) {
-      this.fitToPoints(this.routePoints, 52, false);
-    } else if (this.points.length) {
-      this.fitToPoints(this.points, 46, false);
-    }
+    this.applyInitialView(false);
 
     this.resizeObserver = new ResizeObserver(() => this.map.invalidateSize());
     this.resizeObserver.observe(container);
     setTimeout(() => {
       this.map.invalidateSize();
-      if (this.mode === 'route' && this.routePoints.length) {
-        this.fitToPoints(this.routePoints, 52, false);
-      } else if (this.points.length) {
-        this.fitToPoints(this.points, 46, false);
-      }
+      this.applyInitialView(false);
     }, 180);
     setTimeout(() => this.map.invalidateSize(), 500);
   }
 
+  applyInitialView(animate = false) {
+    if (this.initialBounds) {
+      this.map.fitBounds(this.initialBounds, { padding: [16, 16], animate });
+      return;
+    }
+    this.map.setView([27.622, 113.86], 11, { animate });
+    if (this.mode === 'route' && this.routePoints.length) {
+      this.fitToPoints(this.routePoints, 52, animate);
+    } else if (this.points.length) {
+      this.fitToPoints(this.points, 46, animate);
+    }
+  }
+
   createPointsLayer() {
-    if (this.mode === 'explore' && this.L.markerClusterGroup) {
+    if ((this.mode === 'explore' || this.mode === 'preview') && this.L.markerClusterGroup) {
       return this.L.markerClusterGroup({
         showCoverageOnHover: false,
         spiderfyOnMaxZoom: true,
@@ -248,6 +258,10 @@ export class LeafletMap {
   }
 
   reset() {
+    if (this.initialBounds) {
+      this.map.fitBounds(this.initialBounds, { padding: [16, 16], animate: true });
+      return;
+    }
     if (this.mode === 'route' && this.routePoints.length) {
       this.fitToPoints(this.routePoints, 52, true);
     } else if (this.points.length) {
