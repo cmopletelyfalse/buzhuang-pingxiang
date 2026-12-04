@@ -22,7 +22,7 @@ CREDITS.md
 ```bash
 git init
 git add .
-git commit -m "feat: 不装萍乡 VOL.02 上线版"
+git commit -m "feat: 寻味萍乡 VOL.02 上线版"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git push -u origin main
@@ -34,16 +34,16 @@ git push -u origin main
 
 ## 2. 推荐上线方式：GitHub + Cloudflare Pages
 
-当前已上线：**<https://buzhuang-pingxiang.pages.dev/>**。Cloudflare Pages 通过 `functions/api/weather.js` 运行天气代理，线上保留中国天气网城区实况和武功山景区预报；没有 Functions 的纯静态托管才回退到 Open-Meteo。
+当前已上线：**<https://xunwei-pingxiang.pages.dev/>**。Cloudflare Pages 通过 `functions/api/weather.js` 运行天气代理，线上保留中国天气网城区实况和武功山景区预报；没有 Functions 的纯静态托管才回退到 Open-Meteo。
 
 更新步骤：
 
 ```bash
 cd cloudflare-pages
-wrangler pages deploy public --project-name buzhuang-pingxiang --branch main
+wrangler pages deploy public --project-name xunwei-pingxiang --branch main
 ```
 
-或在 Cloudflare Dashboard → Workers & Pages → `buzhuang-pingxiang` → Create deployment，上传 `cloudflare-pages/public`，Functions 目录为 `cloudflare-pages/functions`。
+或在 Cloudflare Dashboard → Workers & Pages → `xunwei-pingxiang` → Create deployment，上传 `cloudflare-pages/public`，Functions 目录为 `cloudflare-pages/functions`。
 
 ## 2b. 备选：Render Node 服务
 
@@ -93,7 +93,7 @@ services:
 
 ## 5. 仓库建议设置
 
-- Description：`不装萍乡 · 江西萍乡独立旅行指南 VOL.02`
+- Description：`寻味萍乡 · 江西萍乡独立旅行指南 VOL.02`
 - Topics：`pingxiang`、`jiangxi`、`travel-guide`、`wugongshan`、`leaflet`
 - 开启 Issues，方便收集纠错
 - 不要提交 `release/`、`.env`、node_modules；`.gitignore` 已处理
