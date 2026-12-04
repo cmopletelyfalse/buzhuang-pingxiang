@@ -8,6 +8,18 @@ import { DemoMap } from './map.js';
 
 const OSM_TILES = 'https://tile.openstreetmap.de/{z}/{x}/{y}.png';
 const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
+const BOUNDARY_URL = 'assets/map/pingxiang-boundary.json';
+let boundaryDataPromise = null;
+
+function loadBoundaryData() {
+  if (!boundaryDataPromise) {
+    boundaryDataPromise = fetch(BOUNDARY_URL).then((response) => {
+      if (!response.ok) throw new Error(`boundary ${response.status}`);
+      return response.json();
+    });
+  }
+  return boundaryDataPromise;
+}
 
 function latLng(point) {
   if (!point.geo || point.geo.length < 2) return null;
@@ -67,6 +79,10 @@ export class LeafletMap {
     this.pointsLayer = this.createPointsLayer();
     this.pointsLayer.addTo(this.map);
 
+    this.boundaryVisible = options.boundary !== false;
+    this.boundaryLayer = null;
+    if (this.boundaryVisible) this.loadBoundary();
+
     this.renderMarkers();
 
     this.applyInitialView(false);
@@ -91,6 +107,36 @@ export class LeafletMap {
     } else if (this.points.length) {
       this.fitToPoints(this.points, 46, animate);
     }
+  }
+
+  async loadBoundary() {
+    try {
+      const data = await loadBoundaryData();
+      if (!this.map || !this.L?.geoJSON) return;
+      this.boundaryLayer = this.L.geoJSON(data, {
+        style: {
+          color: '#7b4f2c',
+          weight: 1.8,
+          opacity: 0.92,
+          fillColor: '#c9a36a',
+          fillOpacity: 0.05,
+          dashArray: '5 4',
+        },
+        interactive: false,
+      }).addTo(this.map);
+    } catch {
+      /* Boundary is an optional reference layer; keep the map usable if it fails. */
+    }
+  }
+
+  setBoundaryVisible(visible) {
+    this.boundaryVisible = !!visible;
+    if (!this.boundaryLayer) {
+      if (visible) this.loadBoundary();
+      return;
+    }
+    if (visible) this.boundaryLayer.addTo(this.map);
+    else this.map.removeLayer(this.boundaryLayer);
   }
 
   createPointsLayer() {
