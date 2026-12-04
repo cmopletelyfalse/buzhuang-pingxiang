@@ -23,7 +23,7 @@ const toastEl = $('#toast');
 
 const FAV_KEY = 'bzp_favorites_v1';
 const PACK_KEY = 'bzp_packing_v1';
-const MAP_BOUNDS = [[27.30, 113.50], [28.05, 114.55]];
+const MAP_BOUNDS = [[26.90, 113.50], [28.10, 114.45]];
 
 const state = {
   page: 'home',
@@ -32,6 +32,7 @@ const state = {
   sourceFilter: 'all',
   openFilter: 'all',
   visitOnly: false,
+  boundaryVisible: true,
   query: '',
   activePointId: null,
   routeFilter: 'all',
@@ -978,12 +979,14 @@ function renderExplore(params) {
           <button class="map-control" type="button" data-action="map-zoom-in" aria-label="放大地图">+</button>
           <button class="map-control" type="button" data-action="map-zoom-out" aria-label="缩小地图">−</button>
           <button class="map-control reset" type="button" data-action="map-reset" aria-label="重置地图">复位</button>
+          <button class="map-control boundary ${state.boundaryVisible ? 'is-on' : ''}" type="button" data-action="toggle-boundary" aria-pressed="${state.boundaryVisible}" aria-label="显示或隐藏行政边界">边界</button>
           <button class="map-control compass" type="button" data-action="map-reset" aria-label="回到全图">N</button>
         </div>
         <div class="map-legend" aria-label="图例">
           <button class="legend-toggle" type="button" data-action="toggle-route-layer" aria-pressed="false"><span>路线图层</span><em>关</em></button>
           <span class="legend-item"><span class="legend-line"></span>可交互点位</span><span class="legend-item"><span class="legend-cluster">3</span>重叠点位 · 点击放大</span>
           ${mapLayers.map((layer) => `<span class="legend-item"><span class="layer-dot" style="--layer-color:${layer.color}"></span>${esc(layer.name)}</span>`).join('')}
+          <span class="legend-item">行政边界：公开 GeoJSON（示意）</span>
           <span class="legend-item map-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</span>
         </div>
         <button class="map-route-cta" type="button" data-action="open-nearby-routes"><strong>${routeData.length}</strong> 条路线可查看 <span>↗</span></button>
@@ -2028,6 +2031,12 @@ const actions = {
       state.map.setRouteLines(state.routeLayerVisible ? routeLineData() : []);
     }
     showToast(state.routeLayerVisible ? '已在地图上叠加 4 条路线' : '已隐藏路线图层');
+  },
+  'toggle-boundary': (el) => {
+    state.boundaryVisible = !state.boundaryVisible;
+    el.setAttribute('aria-pressed', String(state.boundaryVisible));
+    el.classList.toggle('is-on', state.boundaryVisible);
+    state.map?.setBoundaryVisible(state.boundaryVisible);
   },
   'map-zoom-in': () => (state.map || state.routeMap)?.zoomIn(),
   'map-zoom-out': () => (state.map || state.routeMap)?.zoomOut(),
