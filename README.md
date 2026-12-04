@@ -11,7 +11,9 @@
 
 ## 上线到 GitHub
 
-仓库已包含 `.github/workflows/ci.yml`、`render.yaml`、`Dockerfile` 和 `GITHUB.md`。推荐流程是 **GitHub 托管源码 + Render 运行 Node 服务**（保留 `/api/weather` 天气代理）。GitHub Pages 只能托管静态文件，天气会不可用。
+仓库已包含 `.github/workflows/ci.yml`、`render.yaml`、`Dockerfile`、Cloudflare Pages 静态目录和 `GITHUB.md`。
+
+当前正式地址：**<https://buzhuang-pingxiang.pages.dev/>**（Cloudflare Pages）。静态托管没有 Node 接口时，天气会自动回退到 Open-Meteo 并标注来源，因此不必为了天气强行上 Node。
 
 具体命令和上线检查见 [GITHUB.md](GITHUB.md)。
 
