@@ -1,5 +1,5 @@
 /* =========================================================
-   不装萍乡 · 应用层
+   寻味萍乡 · 应用层
    Hash 路由 + 原生组件模板 + 真实交互。无第三方运行时依赖。
    ========================================================= */
 
@@ -532,7 +532,7 @@ function renderHome() {
   const latestStories = [...stories].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
 
   app.innerHTML = `
-  <section class="hero hero-portal" aria-label="不装萍乡首页">
+  <section class="hero hero-portal" aria-label="寻味萍乡首页">
     <div class="hero-slides">
       ${heroSlides.map((slide, i) => `<div class="hero-slide ${i === 0 ? 'is-active' : ''}" data-slide-index="${i}">
         <img src="${slide.src}" alt="${esc(slide.alt)}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} />
@@ -540,54 +540,17 @@ function renderHome() {
     </div>
     <div class="hero-inner">
       <div class="portal-center">
-        <div class="portal-seal" aria-hidden="true"><span>不</span></div>
-        <p class="portal-eyebrow">BUZHUANG PINGXIANG · A REAL CITY GUIDE</p>
-        <h1>不装萍乡<span class="stop">。</span></h1>
-        <p class="portal-slogan">${site.slogan}</p>
-        <p class="portal-subline">${site.subline}</p>
-
-        <nav class="portal-actions" aria-label="网站主要入口">
-          <a class="portal-btn" href="#/explore">
-            <span class="portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s6.4-5.8 6.4-11.2a6.4 6.4 0 1 0-12.8 0C5.6 15.2 12 21 12 21Z"/><circle cx="12" cy="9.8" r="2.1"/></svg></span>
-            <span class="portal-label"><strong>探索萍乡地图</strong><small>MAP / 01</small></span>
-            <span class="portal-arrow">↗</span>
-          </a>
-          <a class="portal-btn" href="#/routes">
-            <span class="portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="2.1"/><circle cx="18" cy="18" r="2.1"/><path d="M8.1 6H13a5 5 0 0 1 0 10H9a3 3 0 0 0 0 6h6.9"/></svg></span>
-            <span class="portal-label"><strong>旅行路线</strong><small>ROUTES / 02</small></span>
-            <span class="portal-arrow">↗</span>
-          </a>
-          <a class="portal-btn" href="#/stories">
-            <span class="portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5.5c3.1-.8 5.8-.2 8 1.4 2.2-1.6 4.9-2.2 8-1.4v14c-3.1-.8-5.8-.2-8 1.4-2.2-1.6-4.9-2.2-8-1.4v-14Z"/><path d="M12 6.9v14"/></svg></span>
-            <span class="portal-label"><strong>萍乡故事</strong><small>STORIES / 03</small></span>
-            <span class="portal-arrow">↗</span>
-          </a>
-          <a class="portal-btn" href="#/tools">
-            <span class="portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.2"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2Z"/></svg></span>
-            <span class="portal-label"><strong>实用工具</strong><small>TOOLS / 04</small></span>
-            <span class="portal-arrow">↗</span>
-          </a>
-        </nav>
-
-        <button class="portal-plan-hint" type="button" data-action="scroll-trip">第一次来萍乡？<strong>按手头时间，挑一条好走的路线</strong><span>↓</span></button>
-
-        <div class="portal-weather" id="portal-weather" data-weather-widget="compact" aria-live="polite">
-          <span class="weather-loading">正在获取萍乡实时天气…</span>
-        </div>
-        <div class="portal-advice" data-weather-widget="advice" aria-live="polite"><span class="weather-loading">正在判断今日上山条件…</span></div>
+        <div class="portal-seal" aria-hidden="true"><span>寻</span></div>
+        <h1>寻味萍乡</h1>
       </div>
-
-      <div class="hero-foot">
-        <div class="hero-caption" id="hero-caption">
-          <span class="caption-no">01</span><span class="caption-line"></span>
-          <span><strong id="hero-caption-title">${heroSlides[0].title}</strong><br /><span id="hero-caption-credit">${heroSlides[0].credit}</span></span>
-        </div>
-        <div class="hero-slide-nav" role="tablist" aria-label="首页背景切换">
-          ${heroSlides.map((slide, i) => `<button class="slide-btn ${i === 0 ? 'is-active' : ''}" type="button" role="tab" aria-selected="${i === 0}" data-action="slide-to" data-slide="${i}">${String(i + 1).padStart(2, '0')}</button>`).join('')}
-        </div>
-      </div>
+      <nav class="portal-theme-rail" aria-label="四大主题">
+        ${themes.map((theme) => `<a class="portal-theme-link" href="#/theme/${theme.id}">
+          <span class="portal-theme-no">${theme.index}</span>
+          <strong>${esc(theme.name)}</strong>
+          <em>——${esc(theme.subtitle)}</em>
+        </a>`).join('')}
+      </nav>
     </div>
-    <div class="scroll-cue" aria-hidden="true">SCROLL TO READ</div>
   </section>
 
   <section class="trip-strip" aria-label="第一次来萍乡怎么玩">
@@ -1831,17 +1794,17 @@ function updateChrome(page) {
 
 function pageTitle(page) {
   const titles = {
-    home: '不装萍乡 · 独立城市旅行指南',
-    explore: '萍乡综合探索地图 · 不装萍乡',
-    routes: '旅行路线 · 不装萍乡',
-    theme: '四大主题 · 不装萍乡',
-    route: '路线详情 · 不装萍乡',
-    stories: '萍乡故事 · 不装萍乡',
-    topic: '安源：从煤矿、铁路到工人运动 · 不装萍乡',
-    story: '阅读 · 不装萍乡',
-    tools: '实用工具 · 不装萍乡',
-    about: '数据与图片来源 · 不装萍乡',
-    404: '页面不存在 · 不装萍乡',
+    home: '寻味萍乡 · 独立城市旅行指南',
+    explore: '萍乡综合探索地图 · 寻味萍乡',
+    routes: '旅行路线 · 寻味萍乡',
+    theme: '四大主题 · 寻味萍乡',
+    route: '路线详情 · 寻味萍乡',
+    stories: '萍乡故事 · 寻味萍乡',
+    topic: '安源：从煤矿、铁路到工人运动 · 寻味萍乡',
+    story: '阅读 · 寻味萍乡',
+    tools: '实用工具 · 寻味萍乡',
+    about: '数据与图片来源 · 寻味萍乡',
+    404: '页面不存在 · 寻味萍乡',
   };
   return titles[page] || titles.home;
 }
