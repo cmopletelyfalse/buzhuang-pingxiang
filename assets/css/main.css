@@ -9315,3 +9315,12 @@ a.visit-nav:hover {
 }
 .portal-theme-link.is-active { color: var(--white); opacity: 1; }
 .showcase-points.is-single { grid-template-columns: minmax(0, 1fr); }
+
+.map-control.boundary {
+  width: auto;
+  min-width: 38px;
+  padding-inline: 8px;
+  font-size: 9px;
+  letter-spacing: .06em;
+}
+.map-control.boundary.is-on { background: var(--forest); color: var(--white); }
