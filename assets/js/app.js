@@ -4,11 +4,12 @@
    ========================================================= */
 
 import {
-  site, layers, statuses, ratingDimensions, sourceTypes, openStatuses, positionPrecisions, anyuanTopic,
+  site, layers, mapLayers, themes, statuses, ratingDimensions, sourceTypes, openStatuses, positionPrecisions, anyuanTopic,
   points, routes as routeData, stories, storyCategories,
   transportGuides, packingGroups, intensityLevels, dishes, rainyPlans,
   liveDataModules, photoCredits, verificationLegend,
-  getPoint, getRoute, getStory, getLayer, pointOverall, routesForPoint, countByLayer,
+  getPoint, getRoute, getStory, getLayer, getMapLayer, getTheme, pointOverall, routesForPoint, countByLayer, countByMapLayer,
+  pointsForTheme, storiesForTheme, routesForTheme,
 } from './data.js';
 import { createMap } from './map-engine.js';
 import { mountWeather } from './weather.js';
@@ -22,6 +23,7 @@ const toastEl = $('#toast');
 
 const FAV_KEY = 'bzp_favorites_v1';
 const PACK_KEY = 'bzp_packing_v1';
+const MAP_BOUNDS = [[27.30, 113.50], [28.05, 114.55]];
 
 const state = {
   page: 'home',
@@ -38,6 +40,7 @@ const state = {
   slideIndex: 0,
   slideTimer: null,
   map: null,
+  homeMap: null,
   routeMap: null,
   routeLayerVisible: false,
   customRoute: [],
@@ -79,11 +82,14 @@ function esc(str = '') {
 
 function enrichPoint(point) {
   const layer = getLayer(point.layer);
+  const mapLayer = getMapLayer(point.mapLayer);
   return {
     ...point,
-    layerColor: layer?.color || '#173d31',
-    layerName: layer?.name || '',
-    layerIndex: layer?.index || '',
+    layerColor: mapLayer?.color || layer?.color || '#173d31',
+    layerName: mapLayer?.name || layer?.name || '',
+    layerIndex: mapLayer?.index || layer?.index || '',
+    subLayerName: layer?.name || '',
+    subLayerShort: layer?.short || '',
   };
 }
 
@@ -97,7 +103,7 @@ function pointImage(point, className = '', loading = 'lazy') {
   if (point.image) {
     return `<img class="${className}" src="${point.image}" alt="${esc(point.imageAlt || point.name)}" loading="${loading}" />`;
   }
-  return `<div class="${className} no-photo" style="--layer-color:${getLayer(point.layer)?.color || '#173d31'}" aria-label="暂无可靠实拍">
+  return `<div class="${className} no-photo" style="--layer-color:${point.layerColor || getMapLayer(point.mapLayer)?.color || '#173d31'}" aria-label="暂无可靠实拍">
     <span>${esc(point.name)}</span><small>暂无可靠实拍 · 待补图</small>
   </div>`;
 }
@@ -273,6 +279,7 @@ function openPointPanel(id, { fromMap = false } = {}) {
   state.activePointId = id;
   state.map?.setActive(id);
   const related = routesForPoint(id);
+  const theme = getTheme(point.themeId);
   const dims = ratingDimensions[point.layer] || [];
   const facts = [
     ['推荐停留', point.duration],
@@ -285,8 +292,8 @@ function openPointPanel(id, { fromMap = false } = {}) {
   const nearby = nearbyPoints(point, 5);
   const nearbyHtml = nearby.length
     ? nearby.map(({ point: item, km }) => `<button class="nearby-item" type="button" data-action="open-point" data-point-id="${item.id}">
-        <span class="nearby-dot" style="--marker-color:${getLayer(item.layer).color}"></span>
-        <span class="nearby-copy"><strong>${esc(item.name)}</strong><em>${esc(getLayer(item.layer).short)} · ${esc(item.district)}</em></span>
+        <span class="nearby-dot" style="--marker-color:${item.layerColor || getLayer(item.layer).color}"></span>
+        <span class="nearby-copy"><strong>${esc(item.name)}</strong><em>${esc(item.layerName)} · ${esc(item.district)}</em></span>
         <span class="nearby-distance">${km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`}</span>
       </button>`).join('')
     : '<p class="panel-source">这一带收录的点位还很少。我们宁可留白，也不硬凑“附近推荐”。</p>';
@@ -307,8 +314,8 @@ function openPointPanel(id, { fromMap = false } = {}) {
     : '<div class="drawer-empty"><div class="empty-mark">—</div><h3>暂无串联路线</h3><p>我们不会为了“附近推荐”硬凑一条路线。等有了靠谱走法再放上来。</p></div>';
 
   const hero = point.image
-    ? `<div class="point-panel-hero"><img src="${point.image}" alt="${esc(point.imageAlt || point.name)}" />${statusBadge(point.status)}<div class="point-panel-cat"><span class="layer-dot" style="--layer-color:${getLayer(point.layer).color}"></span>${esc(getLayer(point.layer).full)}</div></div>`
-    : `<div class="point-panel-hero"><div class="no-photo panel-no-photo" style="--layer-color:${getLayer(point.layer).color}"><span>${esc(point.name)}</span><small>暂无可靠实拍 · 待补图</small></div>${statusBadge(point.status)}<div class="point-panel-cat"><span class="layer-dot" style="--layer-color:${getLayer(point.layer).color}"></span>${esc(getLayer(point.layer).full)}</div></div>`;
+    ? `<div class="point-panel-hero"><img src="${point.image}" alt="${esc(point.imageAlt || point.name)}" />${statusBadge(point.status)}<div class="point-panel-cat"><span class="layer-dot" style="--layer-color:${point.layerColor || getLayer(point.layer).color}"></span>${esc(point.layerName)}${point.mapTag ? ` · ${esc(point.mapTag)}` : ''}</div></div>`
+    : `<div class="point-panel-hero"><div class="no-photo panel-no-photo" style="--layer-color:${point.layerColor || getLayer(point.layer).color}"><span>${esc(point.name)}</span><small>暂无可靠实拍 · 待补图</small></div>${statusBadge(point.status)}<div class="point-panel-cat"><span class="layer-dot" style="--layer-color:${point.layerColor || getLayer(point.layer).color}"></span>${esc(point.layerName)}${point.mapTag ? ` · ${esc(point.mapTag)}` : ''}</div></div>`;
 
   const html = `<div class="overlay-panel" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(point.name)}点位详情">
     <button class="overlay-close" type="button" data-action="close-overlay" aria-label="关闭">×</button>
@@ -323,6 +330,8 @@ function openPointPanel(id, { fromMap = false } = {}) {
           <div><span>开放状态</span><strong class="open-${esc(point.openStatus || 'unknown')}">${esc(openStatuses[point.openStatus]?.label || '未知')}</strong><em>${esc(openStatuses[point.openStatus]?.note || '')}</em></div>
           <div><span>位置精度</span><strong>${esc(positionPrecisions[point.positionPrecision]?.label || '近似位置')}</strong><em>${esc(positionPrecisions[point.positionPrecision]?.note || '')}</em></div>
         </div>
+        ${!point.visit && point.geo ? `<div class="panel-location-row"><span>${esc(point.address || point.district)}</span><a class="visit-nav" href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=113.835958%2C27.650311%3B${point.geo[1]}%2C${point.geo[0]}" target="_blank" rel="noopener noreferrer">从萍乡站导航过去（OSM 路网）↗</a></div>` : ''}
+        ${theme ? `<a class="point-theme-link" href="#/theme/${theme.id}">属于「${esc(theme.name)} · ${esc(theme.subtitle)}」主题 <span>↗</span></a>` : ''}
         ${point.visit ? `<div class="visit-card">
           <div class="visit-head"><span>到访信息 · VISIT</span><em>${esc(point.visit.checked || '')}</em></div>
           <dl>
@@ -427,7 +436,7 @@ function openFavoritesOverlay() {
       ${pointItems.length + routeItems.length === 0 ? `<div class="drawer-empty"><div class="empty-mark">0</div><h3>还没有收藏</h3><p>收藏只保存在本机浏览器中，用于演示。它不会上传，也不会变成用户画像。</p><a class="btn btn-outline" href="#/explore" data-action="nav" style="margin-top:20px">去探索地图</a></div>` : ''}
       ${pointItems.map((point) => `<div class="drawer-item" style="grid-template-columns:64px 1fr auto">
         <img src="${point.image || 'assets/img/hero-wugongshan.jpg'}" alt="" loading="lazy" />
-        <span class="drawer-copy"><h3>${esc(point.name)}</h3><p>${esc(getLayer(point.layer).name)} · ${esc(point.district)}</p>
+        <span class="drawer-copy"><h3>${esc(point.name)}</h3><p>${esc(point.layerName)} · ${esc(point.district)}</p>
           <button class="drawer-remove" type="button" data-action="remove-favorite" data-kind="points" data-id="${point.id}">移除收藏</button>
         </span>
         <button class="drawer-arrow" type="button" data-action="open-point" data-point-id="${point.id}" aria-label="查看 ${esc(point.name)}">↗</button>
@@ -491,8 +500,8 @@ function renderSiteSearch(rawQuery) {
   const group = (label, count, html) => (count ? `<div class="search-group"><div class="search-group-head"><span>${label}</span><span>${count}</span></div>${html}</div>` : '');
   root.innerHTML = [
     group('点位 / PLACES', matchedPoints.length, matchedPoints.map((point) => `<button class="search-result" type="button" data-action="open-point" data-point-id="${point.id}">
-      <span class="search-result-icon" style="--marker-color:${getLayer(point.layer).color}"></span>
-      <span class="search-result-copy"><strong>${esc(point.name)}</strong><em>${esc(point.district)} · ${esc(getLayer(point.layer).short)}</em></span>
+      <span class="search-result-icon" style="--marker-color:${point.layerColor || getLayer(point.layer).color}"></span>
+      <span class="search-result-copy"><strong>${esc(point.name)}</strong><em>${esc(point.district)} · ${esc(point.layerName)}</em></span>
       <span class="search-result-arrow">↗</span>
     </button>`).join('')),
     group('路线 / ROUTES', matchedRoutes.length, matchedRoutes.map((route) => `<a class="search-result" href="#/route/${route.id}">
@@ -530,11 +539,6 @@ function renderHome() {
       </div>`).join('')}
     </div>
     <div class="hero-inner">
-      <div class="hero-top">
-        <div class="hero-edition">独立城市旅行指南 · VOL.02 文案修订稿</div>
-        <div class="hero-coords">${site.coords} · JIANGXI / PINGXIANG</div>
-      </div>
-
       <div class="portal-center">
         <div class="portal-seal" aria-hidden="true"><span>不</span></div>
         <p class="portal-eyebrow">BUZHUANG PINGXIANG · A REAL CITY GUIDE</p>
@@ -615,44 +619,31 @@ function renderHome() {
     </div>
   </section>
 
-  <section class="theme-stack" aria-label="三个主题">
-    ${renderThemeRow({
-      no: 'A',
-      layerId: 'outdoor',
-      image: 'assets/img/wugongshan-ridge.jpg',
-      alt: '武功山绿色高山草甸与山脊',
-      tag: 'WUGONG MOUNTAIN / 01',
-      en: 'MOUNTAIN',
-      title: '上山之前，<br />先给天气留个位置。',
-      text: '武功山的草甸和山脊很开阔，山上天气也变得快。出发前看山地预报、景区公告和索道安排，再决定走到哪里。',
-      href: '#/explore?layer=outdoor',
-      link: '查看山野点位',
-    })}
-    ${renderThemeRow({
-      no: 'B',
-      layerId: 'history',
-      image: 'assets/img/anyuan-memorial.jpg',
-      alt: '安源路矿工人运动纪念馆',
-      tag: 'ANYUAN / 02',
-      en: 'HISTORY',
-      title: '到安源，<br />别只安排一个纪念馆。',
-      text: '纪念馆可以帮助理解事件，矿井、铁路和工人俱乐部则补上工业城市的空间。开放情况允许时，可以连起来看。',
-      href: '#/topic/anyuan',
-      link: '进入安源专题',
-      reverse: true,
-    })}
-    ${renderThemeRow({
-      no: 'C',
-      layerId: 'food',
-      image: 'assets/img/hero-food.jpg',
-      alt: '铁锅中翻炒的青椒与肉片',
-      tag: 'LOCAL TASTE / 03',
-      en: 'SPICE',
-      title: '来萍乡吃饭，<br />先问清楚辣度。',
-      text: '小炒肉、莲花血鸭、烟熏肉和炒粉各有做法。先认识这些地方味道，再慢慢找合口味的店。',
-      href: '#/explore?layer=food',
-      link: '查看辣味点位',
-    })}
+  <section class="theme-stack" aria-label="四大主题">
+    ${themes.map((theme, i) => renderThemeRow({ theme, no: 'ABCD'[i], reverse: i % 2 === 1 })).join('')}
+  </section>
+
+  <section class="home-map-section" aria-label="萍乡综合探索地图">
+    <div class="wrap">
+      <div class="home-map-head reveal">
+        <div>
+          <span class="kicker">ONE MAP / 综合探索地图</span>
+          <h2>一张图，<br />把萍乡摊开看。</h2>
+        </div>
+        <p>历史、山野、市民生活和餐饮消费都在同一张地图上。这里只做入口，不在这里展开全部信息；点进去再按图层筛选。</p>
+      </div>
+      <div class="home-map-frame reveal">
+        <div id="home-map" class="home-map-canvas" aria-label="萍乡综合探索地图预览"></div>
+        <div class="home-map-overlay">
+          <span>${points.length} 个点位 · 4 个图层</span>
+          <a class="btn btn-paper" href="#/explore">进入完整地图 <span class="btn-arrow">↗</span></a>
+        </div>
+      </div>
+      <div class="home-map-legend reveal">
+        ${mapLayers.map((layer) => `<span><i style="--layer-color:${layer.color}"></i>${esc(layer.name)}<em>${countByMapLayer(layer.id)}</em></span>`).join('')}
+        <a class="link-arrow" href="#/explore">打开完整地图 <span class="arrow">↗</span></a>
+      </div>
+    </div>
   </section>
 
   <section class="section featured-points">
@@ -665,7 +656,7 @@ function renderHome() {
         ${featuredPoints.map((point, i) => renderPointCard(point, i + 1)).join('')}
       </div>
       <div style="margin-top:36px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
-        <span style="color:var(--ink-3);font-size:10px;letter-spacing:.06em">${points.length} 个点位 · ${layers.length} 个图层 · 来源、开放状态与位置精度分别标注</span>
+        <span style="color:var(--ink-3);font-size:10px;letter-spacing:.06em">${points.length} 个点位 · ${mapLayers.length} 个图层 · 来源、开放状态与位置精度分别标注</span>
         <a class="link-arrow" href="#/explore">打开完整地图 <span class="arrow">↗</span></a>
       </div>
     </div>
@@ -721,23 +712,114 @@ function renderHome() {
     </div>
   </section>
   `;
+  if ($('#home-map')) {
+    state.homeMap?.destroy();
+    state.homeMap = createMap($('#home-map'), {
+      mode: 'preview',
+      points: enrichedPoints,
+      bounds: MAP_BOUNDS,
+      onMarkerClick: (id) => { location.hash = `#/explore?point=${id}`; },
+    });
+  }
 }
 
-function renderThemeRow({ no, image, alt, tag, en, title, text, href, link, reverse = false }) {
-  const layerId = { A: 'outdoor', B: 'history', C: 'food' }[no];
-  const count = countByLayer(layerId);
-  return `<article class="theme-row ${reverse ? 'is-reverse' : ''}">
+function renderThemeRow({ theme, no, reverse = false }) {
+  const count = pointsForTheme(theme.id).length;
+  return `<article class="theme-row ${reverse ? 'is-reverse' : ''}" style="--theme-accent:${theme.accent}">
     <div class="theme-media reveal">
-      <img src="${image}" alt="${esc(alt)}" loading="lazy" />
-      <span class="theme-media-tag">${esc(tag)}</span>
+      <img src="${theme.image}" alt="${esc(theme.imageAlt)}" loading="lazy" />
+      <span class="theme-media-tag">${esc(theme.name)} / ${esc(theme.subtitle)}</span>
     </div>
     <div class="theme-copy reveal">
-      <div class="theme-no">${no} / 03</div>
-      <div class="theme-en">${esc(en)}</div>
-      <h2>${title}</h2>
-      <p>${esc(text)}</p>
-      <div class="theme-count"><strong>${count}</strong> 个演示点位 · 点开可看信息状态</div>
-      <a class="link-arrow" href="${href}">${esc(link)} <span class="arrow">↗</span></a>
+      <div class="theme-no">${theme.index} / 04</div>
+      <div class="theme-en">${esc(theme.en)}</div>
+      <h2>${theme.title}</h2>
+      <p>${esc(theme.intro)}</p>
+      <div class="theme-count"><strong>${count}</strong> 个相关点位 · 与地图共用同一份数据</div>
+      <a class="link-arrow" href="#/theme/${theme.id}">进入${esc(theme.name)} <span class="arrow">↗</span></a>
+    </div>
+  </article>`;
+}
+
+function renderThemePage(params) {
+  const theme = getTheme(params.id);
+  if (!theme) return renderNotFound();
+  const themePoints = pointsForTheme(theme.id).map((point) => getEnrichedPoint(point.id)).filter(Boolean);
+  const themeStories = storiesForTheme(theme);
+  const themeRoutes = routesForTheme(theme);
+  app.innerHTML = `
+  <article class="theme-page" style="--theme-accent:${theme.accent}">
+    <header class="theme-hero">
+      <img src="${theme.image}" alt="${esc(theme.imageAlt)}" fetchpriority="high" />
+      <div class="theme-hero-shade"></div>
+      <div class="wrap theme-hero-inner">
+        <nav class="breadcrumb" aria-label="面包屑"><a href="#/">首页</a><span class="sep">/</span><span>四大主题</span><span class="sep">/</span><span>${esc(theme.name)}</span></nav>
+        <div class="theme-hero-index">${theme.index} / 04 · ${esc(theme.en)}</div>
+        <h1>${esc(theme.name)}<span>${esc(theme.subtitle)}</span></h1>
+        <p>${esc(theme.longIntro)}</p>
+        <div class="theme-hero-meta">
+          <span><strong>${themePoints.length}</strong> 个相关点位</span>
+          <span><strong>${themeStories.length}</strong> 篇相关故事</span>
+          <span><strong>${themeRoutes.length}</strong> 条可参考路线</span>
+          <a href="#/explore?layer=${theme.mapLayer}">在地图上查看 <span>↗</span></a>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap theme-body">
+      <section class="theme-lead reveal">
+        <div>
+          <span class="kicker">THEME / ${esc(theme.en)}</span>
+          <h2>${theme.title}</h2>
+        </div>
+        <div>
+          <p>${esc(theme.intro)}</p>
+          <a class="link-arrow" href="#/explore?layer=${theme.mapLayer}">只看这个图层 <span class="arrow">↗</span></a>
+        </div>
+      </section>
+
+      ${theme.officialLinks.length ? `<section class="theme-official reveal" aria-label="官方资源">
+        <div><span class="kicker">OFFICIAL SOURCES / 官方入口</span><h2>先看官方资料，再安排行程。</h2></div>
+        <div class="theme-official-list">${theme.officialLinks.map((link) => `<a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(link.label)}</strong><span>${esc(link.note)}</span><em>打开官方页面 ↗</em></a>`).join('')}</div>
+      </section>` : ''}
+
+      <section class="theme-section reveal" aria-label="相关点位">
+        <div class="section-head">
+          <div><span class="kicker">PLACES / 相关地点</span><h2>这些地点，在地图上也能找到。</h2></div>
+          <p>主题页和地图使用同一份点位数据。点开任意地点，可以查看简介、图片、地址、开放状态、来源和收藏入口。</p>
+        </div>
+        <div class="point-grid">${themePoints.map((point, i) => renderPointCard(point, i + 1)).join('') || '<p class="panel-source">这个主题的地点还在补充。</p>'}</div>
+      </section>
+
+      ${themeStories.length ? `<section class="theme-section section-tight theme-story-section" aria-label="相关故事">
+        <div class="section-head">
+          <div><span class="kicker">STORIES / 相关故事</span><h2>先读一点，再决定怎么走。</h2></div>
+          <a class="link-arrow" href="#/stories">全部故事 <span class="arrow">↗</span></a>
+        </div>
+        <div class="journal-grid">${themeStories.map((story) => `<a class="journal-item" href="#/story/${story.id}">
+          <div class="journal-date"><span class="journal-cat">${esc(story.categoryLabel)}</span><span>${esc(story.date)}</span><span>·</span><span>${esc(story.read)}</span></div>
+          <h3>${esc(story.title)}</h3>
+          <p>${esc(story.subtitle)}</p>
+          <span class="link-arrow">阅读故事 <span class="arrow">↗</span></span>
+        </a>`).join('')}</div>
+      </section>` : ''}
+
+      ${themeRoutes.length ? `<section class="theme-section section-tight" aria-label="相关路线">
+        <div class="section-head">
+          <div><span class="kicker">ROUTES / 相关路线</span><h2>把主题放进一条可走的路线。</h2></div>
+          <a class="link-arrow" href="#/routes">全部路线 <span class="arrow">↗</span></a>
+        </div>
+        <div class="theme-route-list">${themeRoutes.map((route) => `<a class="theme-route" href="#/route/${route.id}">
+          <img src="${route.cover}" alt="${esc(route.coverAlt)}" loading="lazy" />
+          <span><strong>${esc(route.title)}</strong><em>${esc(route.duration)} · ${route.stops.length} 站</em><small>${esc(route.subtitle)}</small></span>
+          <b>↗</b>
+        </a>`).join('')}</div>
+      </section>` : ''}
+
+      <section class="theme-map-cta reveal">
+        <div><span class="kicker">ONE MAP / 综合地图</span><h2>把「${esc(theme.name)}」放回萍乡地图。</h2><p>地图按历史文化、自然户外、市民生活、餐饮消费四个图层组织。你可以从主题进入地点，也可以直接在地图上点开同一地点。</p></div>
+        <a class="btn btn-paper" href="#/explore?layer=${theme.mapLayer}">打开综合地图 <span class="btn-arrow">↗</span></a>
+      </section>
     </div>
   </article>`;
 }
@@ -752,7 +834,7 @@ function renderPointCard(point, index) {
     </div>
     <div class="point-card-body">
       <div class="point-card-meta">
-        <span class="layer-tag"><span class="layer-dot" style="--layer-color:${layer.color}"></span>${esc(layer.name)}</span>
+        <span class="layer-tag"><span class="layer-dot" style="--layer-color:${point.layerColor || layer.color}"></span>${esc(point.layerName || layer.name)}</span>
         <span>${esc(point.district)}</span>
       </div>
       <h3>${esc(point.name)}</h3>
@@ -782,13 +864,13 @@ function routeLineData() {
 function filteredPoints() {
   const q = state.query.trim().toLowerCase();
   return enrichedPoints.filter((point) => {
-    if (state.layer !== 'all' && point.layer !== state.layer) return false;
+    if (state.layer !== 'all' && point.mapLayer !== state.layer) return false;
     if (state.status !== 'all' && point.status !== state.status) return false;
     if (state.sourceFilter !== 'all' && point.sourceType !== state.sourceFilter) return false;
     if (state.openFilter !== 'all' && point.openStatus !== state.openFilter) return false;
     if (state.visitOnly && !point.visit) return false;
     if (!q) return true;
-    const haystack = [point.name, point.en, point.district, point.tagline, point.reason, getLayer(point.layer).full].join(' ').toLowerCase();
+    const haystack = [point.name, point.en, point.district, point.tagline, point.reason, point.layerName, point.subLayerName].join(' ').toLowerCase();
     return haystack.includes(q);
   });
 }
@@ -884,7 +966,7 @@ function generateCustomRoute() {
 
 function renderExplore(params) {
   const requestedLayer = params.get('layer');
-  if (requestedLayer && layers.some((layer) => layer.id === requestedLayer)) state.layer = requestedLayer;
+  if (requestedLayer && mapLayers.some((layer) => layer.id === requestedLayer)) state.layer = requestedLayer;
   else state.layer = 'all';
   if (params.get('point')) state.activePointId = params.get('point');
   else state.activePointId = null;
@@ -905,7 +987,7 @@ function renderExplore(params) {
             <span class="demo-flag">真实底图</span>
           </div>
           <h1>找地点，<br /><em>也看看它们离多远</em>。</h1>
-          <p class="map-lede">地图上的点位按户外、历史、美食和城市生活分类。详情会说明资料来源、开放状态和位置精度；还没核实的地方，不会当成已确认推荐。</p>
+          <p class="map-lede">这张地图把萍乡分成历史文化、自然户外、市民生活和餐饮消费四个图层。主题里的地点和地图上的地点共用同一份点位数据；还没核实的地方，不会被当成已确认推荐。</p>
         </div>
         <div class="map-toolbar">
           <label class="search-box" id="search-box">
@@ -915,7 +997,7 @@ function renderExplore(params) {
           </label>
           <div class="filter-row" role="group" aria-label="按图层筛选">
             <button class="filter-chip ${state.layer === 'all' ? 'is-active' : ''}" type="button" data-action="filter-layer" data-layer="all">全部 <span class="chip-count">${points.length}</span></button>
-            ${layers.map((layer) => `<button class="filter-chip ${state.layer === layer.id ? 'is-active' : ''}" type="button" data-action="filter-layer" data-layer="${layer.id}"><span class="layer-dot" style="--layer-color:${layer.color}"></span>${esc(layer.short)} <span class="chip-count">${countByLayer(layer.id)}</span></button>`).join('')}
+            ${mapLayers.map((layer) => `<button class="filter-chip ${state.layer === layer.id ? 'is-active' : ''}" type="button" data-action="filter-layer" data-layer="${layer.id}"><span class="layer-dot" style="--layer-color:${layer.color}"></span>${esc(layer.name)} <span class="chip-count">${countByMapLayer(layer.id)}</span></button>`).join('')}
             <button class="filter-chip visit-filter ${state.visitOnly ? 'is-active' : ''}" type="button" data-action="filter-visit" aria-pressed="${state.visitOnly}">可到访信息 <span class="chip-count">${points.filter((point) => point.visit).length}</span></button>
           </div>
           <div class="toolbar-meta">
@@ -953,11 +1035,7 @@ function renderExplore(params) {
         <div class="map-legend" aria-label="图例">
           <button class="legend-toggle" type="button" data-action="toggle-route-layer" aria-pressed="false"><span>路线图层</span><em>关</em></button>
           <span class="legend-item"><span class="legend-line"></span>可交互点位</span><span class="legend-item"><span class="legend-cluster">3</span>重叠点位 · 点击放大</span>
-          <span class="legend-item"><span class="layer-dot" style="--layer-color:#356a50"></span>户外</span>
-          <span class="legend-item"><span class="layer-dot" style="--layer-color:#97603c"></span>历史</span>
-          <span class="legend-item"><span class="layer-dot" style="--layer-color:#bf4530"></span>辣味</span>
-          <span class="legend-item"><span class="layer-dot" style="--layer-color:#a8733f"></span>早餐</span>
-          <span class="legend-item"><span class="layer-dot" style="--layer-color:#4b6372"></span>城市</span>
+          ${mapLayers.map((layer) => `<span class="legend-item"><span class="layer-dot" style="--layer-color:${layer.color}"></span>${esc(layer.name)}</span>`).join('')}
           <span class="legend-item map-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</span>
         </div>
         <button class="map-route-cta" type="button" data-action="open-nearby-routes"><strong>${routeData.length}</strong> 条路线可查看 <span>↗</span></button>
@@ -970,6 +1048,7 @@ function renderExplore(params) {
   state.map = createMap($('#explore-map'), {
     mode: 'explore',
     points: visible,
+    bounds: MAP_BOUNDS,
     onMarkerClick: (id) => openPointPanel(id, { fromMap: true }),
   });
 
@@ -1014,7 +1093,7 @@ function renderPointList(list) {
     return `<div class="point-list-empty"><strong>没有匹配的点位</strong>试试换一个关键词，或把图层筛选调回“全部”。我们不会为了凑数塞入无关地点。</div>`;
   }
   return list.map((point, index) => {
-    const layer = getLayer(point.layer);
+    const layer = { color: point.layerColor, name: point.layerName, short: point.layerName?.replace('与', '·') || '' };
     return `<button class="point-list-item ${state.activePointId === point.id ? 'is-active' : ''} ${point.status === 'pending' ? 'is-pending' : ''}" type="button" data-action="open-point" data-point-id="${point.id}" data-map-point="${point.id}">
       <span class="point-list-idx">${String(index + 1).padStart(2, '0')}</span>
       <span class="point-list-copy">
@@ -1671,7 +1750,7 @@ function renderAboutPage() {
 
         <section class="about-section">
           <h2>官方与权威来源</h2>
-          <p>历史、景区等级、海拔和饮食资料尽量采用可追溯来源。天气数据来自中国天气网，并显示观测时间；景区开放、班次和票价变化较快，页面不把旧信息当作实时信息展示。</p>
+          <p>历史、景区等级、海拔和饮食资料尽量采用可追溯来源。天气优先通过中国天气网代理获取；静态托管没有 Node 接口时，回退到 Open-Meteo 开放天气，并在界面标注来源和更新时间。景区开放、班次和票价变化较快，页面不把旧信息当作实时信息展示。</p>
           <div class="about-callout">
             <h3>目前已核对 / 已引用</h3>
             <p>本站目前参考了安源路矿工人运动纪念馆、武功山风景名胜区、文化和旅游部、中共中央党史和文献研究院、《人民周刊》、《中国文物报》、科普中国、萍乡市人民政府、中国天气网和 12306 等公开资料。具体链接列在相关页面或文章末尾。</p>
@@ -1702,7 +1781,7 @@ function renderAboutPage() {
         <section class="about-section">
           <h2>边界与联系</h2>
           <p>本站不接受付费排名，不把“官方认证”作为装饰标签，不提供未核实穿越线路。发现信息错误，正式版将提供纠错入口；当前原型可视为产品机制演示。</p>
-          <p style="margin-top:14px;color:var(--ink-3);font-size:10px">数据核验日期：2026-12-03 · 修订版 VOL.02</p>
+          <p style="margin-top:14px;color:var(--ink-3);font-size:10px">数据核验日期：2026-12-04 · 第四轮修订版 VOL.02</p>
         </section>
       </div>
     </div>
@@ -1730,6 +1809,8 @@ function cleanup() {
   state.revealObserver = null;
   state.map?.destroy();
   state.map = null;
+  state.homeMap?.destroy();
+  state.homeMap = null;
   state.routeMap?.destroy();
   state.routeMap = null;
   state.currentRoute = null;
@@ -1751,8 +1832,9 @@ function updateChrome(page) {
 function pageTitle(page) {
   const titles = {
     home: '不装萍乡 · 独立城市旅行指南',
-    explore: '萍乡点位地图 · 不装萍乡',
+    explore: '萍乡综合探索地图 · 不装萍乡',
     routes: '旅行路线 · 不装萍乡',
+    theme: '四大主题 · 不装萍乡',
     route: '路线详情 · 不装萍乡',
     stories: '萍乡故事 · 不装萍乡',
     topic: '安源：从煤矿、铁路到工人运动 · 不装萍乡',
@@ -1782,6 +1864,9 @@ function render() {
   } else if (segments[0] === 'route' && segments[1]) {
     page = 'route';
     view = () => renderRouteDetail({ ...params, id: segments[1] });
+  } else if (segments[0] === 'theme' && segments[1]) {
+    page = 'theme';
+    view = () => renderThemePage({ ...params, id: segments[1] });
   } else if (segments[0] === 'topic' && segments[1] === 'anyuan') {
     page = 'topic';
     view = renderAnyuanTopic;
@@ -1897,7 +1982,11 @@ const actions = {
   },
   'toggle-mobile': () => toggleMobileMenu(),
   'close-mobile': () => closeMobileMenu(),
-  'open-favorites': () => openFavoritesOverlay(),
+  'open-favorites': (el, event) => {
+    event?.preventDefault();
+    event?.stopImmediatePropagation();
+    openFavoritesOverlay();
+  },
   'scroll-trip': () => document.querySelector('.trip-strip')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
   'open-search': () => openSearchOverlay(),
   'toggle-custom-point': (el) => toggleCustomPoint(el.dataset.pointId),
