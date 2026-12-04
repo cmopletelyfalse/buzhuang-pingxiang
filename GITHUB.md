@@ -22,7 +22,7 @@ CREDITS.md
 ```bash
 git init
 git add .
-git commit -m "feat: 寻味萍乡 VOL.02 上线版"
+git commit -m "feat: 不装萍乡 VOL.02 上线版"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git push -u origin main
@@ -34,19 +34,20 @@ git push -u origin main
 
 ## 2. 推荐上线方式：GitHub + Cloudflare Pages
 
-当前已上线：**<https://buzhuang-pingxiang.pages.dev/>**。Cloudflare Pages 直接托管静态文件；天气在静态托管下使用 Open-Meteo 回退，仍有来源与更新时间。
+当前已上线：**<https://buzhuang-pingxiang.pages.dev/>**。Cloudflare Pages 通过 `functions/api/weather.js` 运行天气代理，线上保留中国天气网城区实况和武功山景区预报；没有 Functions 的纯静态托管才回退到 Open-Meteo。
 
 更新步骤：
 
 ```bash
-wrangler pages deploy cloudflare-pages --project-name buzhuang-pingxiang --branch main
+cd cloudflare-pages
+wrangler pages deploy public --project-name buzhuang-pingxiang --branch main
 ```
 
-或在 Cloudflare Dashboard → Workers & Pages → `buzhuang-pingxiang` → Create deployment 上传 `cloudflare-pages`。
+或在 Cloudflare Dashboard → Workers & Pages → `buzhuang-pingxiang` → Create deployment，上传 `cloudflare-pages/public`，Functions 目录为 `cloudflare-pages/functions`。
 
 ## 2b. 备选：Render Node 服务
 
-GitHub Pages / Cloudflare Pages 只能托管静态文件；若要使用中国天气网 `/api/weather` 代理，也可以用 Render 部署 Node 服务。
+GitHub Pages 只能托管静态文件；Cloudflare Pages 已通过 Functions 提供 `/api/weather`。如果不想用 Functions，也可以用 Render 部署 Node 服务。
 
 1. 把仓库推到 GitHub。
 2. 打开 <https://render.com>，新建 **Blueprint**。
@@ -86,13 +87,13 @@ services:
 
 1. Settings → Pages → Build and deployment → Source 选 `GitHub Actions`。
 2. 上传 `index.html`、`assets/` 作为静态站点。
-3. 注意：`/api/weather` 不存在，天气组件会显示“获取失败”；地图、路线、故事、工具其余功能正常。
+3. 注意：GitHub Pages 没有 Functions，`/api/weather` 不存在，天气会回退到 Open-Meteo；Cloudflare Pages 已带 Functions，不受此限制。
 
-正式上线建议用 Render 或自己的 Node 服务器，保留天气代理。
+正式上线建议用 Cloudflare Pages（含 `functions/api/weather.js`）或 Render/自有 Node 服务器，保留中国天气网代理。
 
 ## 5. 仓库建议设置
 
-- Description：`寻味萍乡 · 江西萍乡独立旅行指南 VOL.02`
+- Description：`不装萍乡 · 江西萍乡独立旅行指南 VOL.02`
 - Topics：`pingxiang`、`jiangxi`、`travel-guide`、`wugongshan`、`leaflet`
 - 开启 Issues，方便收集纠错
 - 不要提交 `release/`、`.env`、node_modules；`.gitignore` 已处理
