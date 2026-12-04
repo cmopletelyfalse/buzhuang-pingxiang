@@ -9165,3 +9165,153 @@ a.visit-nav:hover {
   .portal-theme-link { padding: 10px 7px; }
   .portal-theme-link strong { font-size: clamp(16px, 4.2vw, 22px); }
 }
+
+/* =========================================================
+   ROUND 7 · 首屏主题联动 / 去掉行程打包叙事
+   ========================================================= */
+
+.hero-portal .hero-inner { justify-content: flex-start; }
+
+.portal-center {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  padding: clamp(20px, 4vh, 46px) 0 0;
+}
+
+.portal-theme-rail {
+  position: static;
+  transform: none;
+  justify-content: center;
+  margin: clamp(24px, 4vw, 44px) auto 0;
+  padding-bottom: 22px;
+}
+
+.portal-theme-link {
+  padding: 12px 10px;
+  border: 0;
+  border-top: 1px solid rgba(251, 248, 241, 0.28);
+  background: transparent;
+  color: rgba(251, 248, 241, 0.38);
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity .3s, color .3s, border-color .3s;
+}
+
+.portal-theme-link.is-active {
+  opacity: 1;
+  color: var(--white);
+  border-color: var(--chili);
+}
+
+.portal-theme-link:hover { opacity: 1; color: var(--white); }
+.portal-theme-link strong { transition: color .3s; }
+.portal-theme-link em { transition: color .3s; }
+.portal-theme-link.is-active em { color: rgba(251, 248, 241, 0.72); }
+
+.home-theme-showcase {
+  padding-block: clamp(46px, 7vw, 82px);
+  background: var(--paper-soft);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.showcase-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: end;
+  margin-bottom: 26px;
+}
+
+.showcase-head h2 {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.6vw, 3.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.showcase-head p {
+  max-width: 680px;
+  margin-top: 12px;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr);
+  gap: clamp(20px, 3.5vw, 42px);
+  align-items: start;
+}
+
+.showcase-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.showcase-points .point-card { min-width: 0; }
+.showcase-points .point-card-body { padding: 14px; }
+.showcase-points .point-card h3 { font-size: 1rem; }
+.showcase-points .point-card p { font-size: 10px; }
+.showcase-points .point-card-foot { display: none; }
+.showcase-points .reveal { opacity: 1; transform: none; }
+
+.showcase-side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.showcase-side h3 {
+  margin-bottom: 8px;
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.showcase-side a {
+  display: block;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.showcase-side a span { float: right; color: var(--ink-3); }
+.showcase-side a:hover { color: var(--chili); }
+.showcase-side p { color: var(--ink-3); font-size: 10px; }
+.showcase-side .showcase-map-link {
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-strong);
+  color: var(--chili);
+}
+
+@media (max-width: 900px) {
+  .showcase-head { grid-template-columns: 1fr; gap: 14px; }
+  .showcase-head .btn { justify-self: start; }
+  .showcase-grid { grid-template-columns: 1fr; }
+  .showcase-points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .portal-center { padding-top: 18px; }
+  .portal-theme-rail { margin-top: 22px; padding-bottom: 18px; }
+  .showcase-points { grid-template-columns: 1fr; }
+  .showcase-side { padding: 16px; }
+}
+
+.portal-theme-link {
+  color: rgba(251, 248, 241, 0.62);
+  opacity: 0.86;
+}
+.portal-theme-link.is-active { color: var(--white); opacity: 1; }
+.showcase-points.is-single { grid-template-columns: minmax(0, 1fr); }
