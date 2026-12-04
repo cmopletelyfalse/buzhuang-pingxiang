@@ -38,6 +38,7 @@ const state = {
   storyFilter: 'all',
   intensityIndex: 0,
   slideIndex: 0,
+  activeTheme: null,
   slideTimer: null,
   map: null,
   homeMap: null,
@@ -429,7 +430,7 @@ function openFavoritesOverlay() {
   const routeItems = state.favorites.routes.map(getRoute).filter(Boolean);
   const html = `<div class="drawer" tabindex="-1" role="dialog" aria-modal="true" aria-label="我的收藏">
     <div class="drawer-head">
-      <div><span class="kicker">SAVED / 我的收藏</span><h2>先收好，<br />不急着出发。</h2></div>
+      <div><span class="kicker">SAVED / 我的收藏</span><h2>我的收藏</h2></div>
       <button class="overlay-close drawer-close" type="button" data-action="close-overlay" aria-label="关闭">×</button>
     </div>
     <div class="drawer-list">
@@ -460,7 +461,7 @@ function openFavoritesOverlay() {
 function openSearchOverlay() {
   openOverlay(`<div class="drawer search-drawer" tabindex="-1" role="dialog" aria-modal="true" aria-label="全站搜索">
     <div class="drawer-head">
-      <div><span class="kicker">SEARCH / 全站搜索</span><h2>搜一个地名，<br />或者一种想吃的味道。</h2></div>
+      <div><span class="kicker">SEARCH / 全站搜索</span><h2>搜索</h2></div>
       <button class="overlay-close drawer-close" type="button" data-action="close-overlay" aria-label="关闭">×</button>
     </div>
     <label class="search-field">
@@ -520,15 +521,15 @@ function renderSiteSearch(rawQuery) {
 /* ---------------- home ---------------- */
 
 const heroSlides = [
-  { src: 'assets/img/hero-wugongshan.jpg', alt: '武功山高山草甸与云海', title: '武功山 · 高山草甸', credit: 'Wugongshan / eldridge / CC0' },
-  { src: 'assets/img/hero-anyuan.jpg', alt: '安源路矿工人运动纪念馆', title: '安源 · 工业记忆', credit: 'Zhangzhugang / CC BY-SA 4.0' },
-  { src: 'assets/img/hero-food.jpg', alt: '铁锅中的辣椒炒肉', title: '萍乡 · 一碗辣味', credit: 'N509FZ / CC BY-SA 4.0' },
-  { src: 'assets/img/hero-city.jpg', alt: '萍乡市区街景', title: '老城 · 日常街景', credit: 'Chinaculturefriend / CC BY-SA 3.0' },
+  { src: 'assets/img/shangli-fireworks.jpg', alt: '上栗夜空中的烟花', title: '上栗 · 花炮', credit: '人民网公开报道图', themeId: 'sound' },
+  { src: 'assets/img/hero-food.jpg', alt: '铁锅中的辣椒炒肉', title: '萍乡 · 辣味', credit: 'N509FZ / CC BY-SA 4.0', themeId: 'taste' },
+  { src: 'assets/img/hero-wugongshan.jpg', alt: '武功山高山草甸与云海', title: '武功山 · 高山草甸', credit: 'Wugongshan / eldridge / CC0', themeId: 'nature' },
+  { src: 'assets/img/hero-anyuan.jpg', alt: '安源矿区工业建筑', title: '安源 · 工业记忆', credit: 'Zhangzhugang / CC BY-SA 4.0', themeId: 'memory' },
 ];
 
 function renderHome() {
+  state.activeTheme = heroSlides[0].themeId;
   const featuredPoints = ['wugongshan-summit', 'anyuan-memorial', 'nanzheng-street'].map(getEnrichedPoint);
-  const featureRoute = getRoute('pingxiang-48h');
   const latestStories = [...stories].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
 
   app.innerHTML = `
@@ -544,54 +545,23 @@ function renderHome() {
         <h1>寻味萍乡</h1>
       </div>
       <nav class="portal-theme-rail" aria-label="四大主题">
-        ${themes.map((theme) => `<a class="portal-theme-link" href="#/theme/${theme.id}">
+        ${themes.map((theme) => `<button class="portal-theme-link ${theme.id === heroSlides[0].themeId ? 'is-active' : ''}" type="button" data-action="select-theme" data-theme-id="${theme.id}" aria-pressed="${theme.id === heroSlides[0].themeId}">
           <span class="portal-theme-no">${theme.index}</span>
           <strong>${esc(theme.name)}</strong>
           <em>——${esc(theme.subtitle)}</em>
-        </a>`).join('')}
+        </button>`).join('')}
       </nav>
     </div>
   </section>
 
-  <section class="trip-strip" aria-label="第一次来萍乡怎么玩">
-    <div class="wrap">
-      <div class="trip-strip-head">
-        <div><span class="kicker">FIRST TRIP / 第一次来萍乡</span><h2>第一次来萍乡，<br />准备留多久？</h2></div>
-        <p>半天、一整天，还是住一晚？先按时间挑路线。景点可以慢慢看，行程不用排得太满。</p>
-      </div>
-      <div class="trip-cards">
-        <a class="trip-card" href="#/route/anyuan-memory">
-          <span class="trip-time">半日游</span>
-          <img src="assets/img/anyuan-memorial.jpg" alt="安源路矿工人运动纪念馆" loading="lazy" />
-          <span class="trip-copy"><small>安源历史与城市漫步</small><strong>半天，看看安源和老城</strong><em>纪念馆 → 总平巷 → 俱乐部 → 老城 → 萍乡站</em></span>
-          <span class="trip-arrow">↗</span>
-        </a>
-        <a class="trip-card" href="#/route/one-day-city">
-          <span class="trip-time">一日游</span>
-          <img src="assets/img/pingxiang-city.jpg" alt="萍乡市区街景" loading="lazy" />
-          <span class="trip-copy"><small>城市、美食与地方文化</small><strong>白天逛城区，晚上找地方吃饭</strong><em>早餐带 → 博物馆 → 老街 → 广场 → 夜宵带</em></span>
-          <span class="trip-arrow">↗</span>
-        </a>
-        <a class="trip-card" href="#/route/pingxiang-48h">
-          <span class="trip-time">两日游</span>
-          <img src="assets/img/hero-wugongshan.jpg" alt="武功山山脊" loading="lazy" />
-          <span class="trip-copy"><small>武功山与萍乡深度体验</small><strong>安源、老城，再看天气决定上不上山</strong><em>安源 → 老城 → 金顶草甸 → 一顿辣</em></span>
-          <span class="trip-arrow">↗</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="theme-stack" aria-label="四大主题">
-    ${themes.map((theme, i) => renderThemeRow({ theme, no: 'ABCD'[i], reverse: i % 2 === 1 })).join('')}
-  </section>
+  ${renderHomeThemeShowcase(heroSlides[0].themeId)}
 
   <section class="home-map-section" aria-label="萍乡综合探索地图">
     <div class="wrap">
       <div class="home-map-head reveal">
         <div>
           <span class="kicker">ONE MAP / 综合探索地图</span>
-          <h2>一张图，<br />把萍乡摊开看。</h2>
+          <h2>萍乡综合地图</h2>
         </div>
         <p>历史、山野、市民生活和餐饮消费都在同一张地图上。这里只做入口，不在这里展开全部信息；点进去再按图层筛选。</p>
       </div>
@@ -612,7 +582,7 @@ function renderHome() {
   <section class="section featured-points">
     <div class="wrap">
       <div class="section-head reveal">
-        <div><span class="kicker">SELECTED PLACES / 精选点位</span><h2>先从这几个地方看起，<br />每个点都写明推荐理由。</h2></div>
+        <div><span class="kicker">SELECTED PLACES / 精选点位</span><h2>精选点位</h2></div>
         <p>点位会标注资料来源、开放状态和位置精度。信息还不完整的地方，也会直接说明。</p>
       </div>
       <div class="point-grid">
@@ -625,31 +595,10 @@ function renderHome() {
     </div>
   </section>
 
-  <section class="section-tight">
-    <div class="wrap">
-      <div class="route-feature reveal">
-        <a class="route-feature-media" href="#/route/${featureRoute.id}" aria-label="打开路线 ${esc(featureRoute.title)}">
-          <img src="${featureRoute.cover}" alt="${esc(featureRoute.coverAlt)}" loading="lazy" />
-        </a>
-        <div class="route-feature-copy">
-          <span class="kicker">EDITOR'S ROUTE / 本周路线</span>
-          <h2>${esc(featureRoute.title)}</h2>
-          <p>${esc(featureRoute.intro)}</p>
-          <div class="route-feature-meta">
-            <div><strong>${esc(featureRoute.duration)}</strong>建议时长</div>
-            <div><strong>${featureRoute.stops.length} 站</strong>路线节点</div>
-            <div><strong>${esc(featureRoute.intensity)}</strong>强度参考</div>
-          </div>
-          <a class="btn btn-paper" href="#/route/${featureRoute.id}">进入路线详情 <span class="btn-arrow">↗</span></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="section journal">
     <div class="wrap">
       <div class="section-head reveal">
-        <div><span class="kicker">RECENTLY UPDATED / 最近更新</span><h2>最近补充了哪些资料</h2></div>
+        <div><span class="kicker">RECENTLY UPDATED / 最近更新</span><h2>最近更新</h2></div>
         <a class="link-arrow" href="#/stories">全部故事 <span class="arrow">↗</span></a>
       </div>
       <div class="journal-grid">
@@ -666,8 +615,8 @@ function renderHome() {
   <section class="section-tight" style="background:var(--paper-deep)">
     <div class="wrap" style="text-align:center">
       <span class="kicker">BEFORE YOU GO / 出发之前</span>
-      <h2 class="display" style="max-width:900px;margin:18px auto 0;font-size:clamp(2rem,4.4vw,4rem)">上山遇到坏天气，别为了照片硬撑。</h2>
-      <p style="max-width:620px;margin:16px auto 0;color:var(--ink-3);font-size:13px;line-height:1.95">出发前查看山地预报、景区开放范围和索道末班安排。信息不明或天气转坏，就调整计划。</p>
+      <h2 class="display" style="max-width:900px;margin:18px auto 0;font-size:clamp(2rem,4.4vw,3.2rem)">上山前查看天气与开放信息</h2>
+      <p style="max-width:620px;margin:16px auto 0;color:var(--ink-3);font-size:13px;line-height:1.95">查看山地预报、景区开放范围和索道末班时间。天气转坏或信息不明确时，调整行程。</p>
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px">
         <a class="btn" href="#/tools">打开实用工具 <span class="btn-arrow">↗</span></a>
         <a class="btn btn-outline" href="#/story/wugong-safety">阅读山野安全笔记</a>
@@ -684,6 +633,42 @@ function renderHome() {
       onMarkerClick: (id) => { location.hash = `#/explore?point=${id}`; },
     });
   }
+}
+
+function renderHomeThemeShowcase(themeId) {
+  const theme = getTheme(themeId);
+  if (!theme) return '';
+  const themePoints = pointsForTheme(theme.id).map((point) => getEnrichedPoint(point.id)).filter(Boolean).slice(0, 3);
+  const themeStories = storiesForTheme(theme).slice(0, 2);
+  const themeRoutes = routesForTheme(theme).slice(0, 2);
+  return `<section class="home-theme-showcase" id="home-theme-showcase" aria-live="polite">
+    <div class="wrap">
+      <div class="showcase-head">
+        <div>
+          <span class="kicker">THEME ${theme.index} / ${esc(theme.en)}</span>
+          <h2>${esc(theme.name)} · ${esc(theme.subtitle)}</h2>
+          <p>${esc(theme.intro)}</p>
+        </div>
+        <a class="btn btn-outline" href="#/theme/${theme.id}">查看${esc(theme.name)}主题</a>
+      </div>
+      <div class="showcase-grid">
+        <div class="showcase-points ${themePoints.length === 1 ? 'is-single' : ''}">
+          ${themePoints.map((point, i) => renderPointCard(point, i + 1)).join('')}
+        </div>
+        <aside class="showcase-side">
+          <div>
+            <h3>相关故事</h3>
+            ${themeStories.length ? themeStories.map((story) => `<a href="#/story/${story.id}">${esc(story.title)} <span>↗</span></a>`).join('') : '<p>暂无相关故事。</p>'}
+          </div>
+          <div>
+            <h3>相关路线</h3>
+            ${themeRoutes.length ? themeRoutes.map((route) => `<a href="#/route/${route.id}">${esc(route.title)} <span>↗</span></a>`).join('') : '<p>暂无相关路线。</p>'}
+          </div>
+          <a class="showcase-map-link" href="#/explore?layer=${theme.mapLayer}">在综合地图中查看 <span>↗</span></a>
+        </aside>
+      </div>
+    </div>
+  </section>`;
 }
 
 function renderThemeRow({ theme, no, reverse = false }) {
@@ -742,13 +727,13 @@ function renderThemePage(params) {
       </section>
 
       ${theme.officialLinks.length ? `<section class="theme-official reveal" aria-label="官方资源">
-        <div><span class="kicker">OFFICIAL SOURCES / 官方入口</span><h2>先看官方资料，再安排行程。</h2></div>
+        <div><span class="kicker">OFFICIAL SOURCES / 官方入口</span><h2>官方资源</h2></div>
         <div class="theme-official-list">${theme.officialLinks.map((link) => `<a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(link.label)}</strong><span>${esc(link.note)}</span><em>打开官方页面 ↗</em></a>`).join('')}</div>
       </section>` : ''}
 
       <section class="theme-section reveal" aria-label="相关点位">
         <div class="section-head">
-          <div><span class="kicker">PLACES / 相关地点</span><h2>这些地点，在地图上也能找到。</h2></div>
+          <div><span class="kicker">PLACES / 相关地点</span><h2>相关点位</h2></div>
           <p>主题页和地图使用同一份点位数据。点开任意地点，可以查看简介、图片、地址、开放状态、来源和收藏入口。</p>
         </div>
         <div class="point-grid">${themePoints.map((point, i) => renderPointCard(point, i + 1)).join('') || '<p class="panel-source">这个主题的地点还在补充。</p>'}</div>
@@ -756,7 +741,7 @@ function renderThemePage(params) {
 
       ${themeStories.length ? `<section class="theme-section section-tight theme-story-section" aria-label="相关故事">
         <div class="section-head">
-          <div><span class="kicker">STORIES / 相关故事</span><h2>先读一点，再决定怎么走。</h2></div>
+          <div><span class="kicker">STORIES / 相关故事</span><h2>相关故事</h2></div>
           <a class="link-arrow" href="#/stories">全部故事 <span class="arrow">↗</span></a>
         </div>
         <div class="journal-grid">${themeStories.map((story) => `<a class="journal-item" href="#/story/${story.id}">
@@ -769,7 +754,7 @@ function renderThemePage(params) {
 
       ${themeRoutes.length ? `<section class="theme-section section-tight" aria-label="相关路线">
         <div class="section-head">
-          <div><span class="kicker">ROUTES / 相关路线</span><h2>把主题放进一条可走的路线。</h2></div>
+          <div><span class="kicker">ROUTES / 相关路线</span><h2>相关路线</h2></div>
           <a class="link-arrow" href="#/routes">全部路线 <span class="arrow">↗</span></a>
         </div>
         <div class="theme-route-list">${themeRoutes.map((route) => `<a class="theme-route" href="#/route/${route.id}">
@@ -780,7 +765,7 @@ function renderThemePage(params) {
       </section>` : ''}
 
       <section class="theme-map-cta reveal">
-        <div><span class="kicker">ONE MAP / 综合地图</span><h2>把「${esc(theme.name)}」放回萍乡地图。</h2><p>地图按历史文化、自然户外、市民生活、餐饮消费四个图层组织。你可以从主题进入地点，也可以直接在地图上点开同一地点。</p></div>
+        <div><span class="kicker">ONE MAP / 综合地图</span><h2>在综合地图中查看「${esc(theme.name)}」</h2><p>地图按历史文化、自然户外、市民生活、餐饮消费四个图层组织。你可以从主题进入地点，也可以直接在地图上点开同一地点。</p></div>
         <a class="btn btn-paper" href="#/explore?layer=${theme.mapLayer}">打开综合地图 <span class="btn-arrow">↗</span></a>
       </section>
     </div>
@@ -903,7 +888,7 @@ function generateCustomRoute() {
   const totalLabel = totalMinutes >= 60 ? `${Math.floor(totalMinutes / 60)} 小时 ${totalMinutes % 60} 分钟` : `${totalMinutes} 分钟`;
   const html = `<div class="drawer custom-route-drawer" tabindex="-1" role="dialog" aria-modal="true" aria-label="自选路线顺序">
     <div class="drawer-head">
-      <div><span class="kicker">CUSTOM ROUTE / 自选路线</span><h2>你先选点，<br />我们只帮你排顺序。</h2></div>
+      <div><span class="kicker">CUSTOM ROUTE / 自选路线</span><h2>自选路线</h2></div>
       <button class="overlay-close drawer-close" type="button" data-action="close-overlay" aria-label="关闭">×</button>
     </div>
     <div class="custom-route-summary">
@@ -949,7 +934,7 @@ function renderExplore(params) {
             <span class="kicker">MAP / 01 · 探索</span>
             <span class="demo-flag">真实底图</span>
           </div>
-          <h1>找地点，<br /><em>也看看它们离多远</em>。</h1>
+          <h1>萍乡点位地图</h1>
           <p class="map-lede">这张地图把萍乡分成历史文化、自然户外、市民生活和餐饮消费四个图层。主题里的地点和地图上的地点共用同一份点位数据；还没核实的地方，不会被当成已确认推荐。</p>
         </div>
         <div class="map-toolbar">
@@ -987,7 +972,7 @@ function renderExplore(params) {
       <div class="map-panel">
         <div id="explore-map" style="position:absolute;inset:0"></div>
         <div class="map-overlay-top">
-          <div class="map-caption"><strong>一个不追求“全”的地图</strong>点位是编辑线索，不是评分排名。待核验点位不参与推荐排序。<span class="map-scale-note">REAL BASEMAP · 点位位置仍需正式核验</span></div>
+          <div class="map-caption"><strong>萍乡综合探索地图</strong>点位是编辑线索，不是评分排名。待核验点位不参与推荐排序。<span class="map-scale-note">REAL BASEMAP · 点位位置仍需正式核验</span></div>
         </div>
         <div class="map-controls" aria-label="地图控制">
           <button class="map-control" type="button" data-action="map-zoom-in" aria-label="放大地图">+</button>
@@ -1106,7 +1091,7 @@ function renderRoutesPage() {
     <div class="wrap page-hero-inner">
       <div class="reveal">
         <span class="kicker">ROUTES / 02 · 旅行路线</span>
-        <h1>选路线之前，<br />先看看时间和交通。</h1>
+        <h1>旅行路线</h1>
       </div>
       <div class="page-hero-side reveal">
         <p>每条路线都列出游览顺序、预计停留时间和交通方式。部分路线仍是编辑演示方案，开放情况和接驳安排请在出发前核对。</p>
@@ -1135,7 +1120,7 @@ function renderRoutesPage() {
 function renderRouteGrid() {
   if (state.routeFilter === 'official') {
     return `<div class="routes-empty">
-      <h2>官方路线暂未收录。<br />这不是遗漏，是边界。</h2>
+      <h2>官方路线暂未收录</h2>
       <p>我们还没有拿到可以直接引用、且能核验开放状态的官方路线文本。与其把自主设计包装成“官方推荐”，不如把这一栏留空。正式版接入官方来源后，会在这里标注发布机构、发布日期与原文链接。</p>
       <a class="btn btn-outline" href="http://www.wugongshan.cn/user/notice.htm" target="_blank" rel="noopener noreferrer">先看景区官方公告 <span class="btn-arrow">↗</span></a>
     </div>`;
@@ -1202,14 +1187,14 @@ function renderRouteDetail(params) {
       <div class="wrap">
         <div class="route-intro-grid">
           <p class="lead reveal">${esc(route.intro)}</p>
-          <div class="route-why reveal"><h3>为什么是这条线</h3><p>${esc(route.why)}</p></div>
+          <div class="route-why reveal"><h3>路线说明</h3><p>${esc(route.why)}</p></div>
         </div>
         ${route.accessNote ? `<p class="route-access-note reveal"><strong>交通摘要</strong>${esc(route.accessNote)}</p>` : ''}
 
         <div class="route-weather-strip reveal">
           <div class="route-weather-copy">
             <span class="kicker">BEFORE YOU GO / 行前条件</span>
-            <h3>出发前，把当天情况核对一遍。</h3>
+            <h3>行前信息</h3>
             <p>城区天气来自中国天气网，不代表金顶实况。山上风力和体感温度可能不同；开放范围、索道及接驳安排请以景区当天公告为准。</p>
           </div>
           <div class="route-weather-widgets">
@@ -1308,7 +1293,7 @@ function renderRouteDetail(params) {
 
 function renderJourneyInactive(route) {
   return `<div class="journey-inactive">
-    <div><h3>路线地图可以帮助你提前看清站点分布和大致顺序。</h3><p>点击“开始探索”后，地图会按路线顺序定位各站，方便你预演行程。这不是实时导航，实际路线和交通请以当天情况为准。</p></div>
+    <div><h3>路线地图</h3><p>点击“开始探索”后，地图会按路线顺序定位各站，方便你预演行程。这不是实时导航，实际路线和交通请以当天情况为准。</p></div>
     <button class="btn btn-paper" type="button" data-action="start-journey">开始探索 <span class="btn-arrow">↗</span></button>
   </div>`;
 }
@@ -1419,7 +1404,7 @@ function renderStoriesPage() {
     <header class="stories-hero">
       <div class="wrap">
         <div class="stories-hero-head">
-          <div class="reveal"><span class="kicker">STORIES / 03 · 萍乡故事</span><h1>萍乡的故事，<br />可以从一座矿、一条铁路讲起。</h1></div>
+          <div class="reveal"><span class="kicker">STORIES / 03 · 萍乡故事</span><h1>萍乡故事</h1></div>
           <div class="stories-hero-side reveal"><p>这里整理安源工业与工人运动、地方饮食和山野户外相关内容。文章会附上参考来源；资料不足的地方，会说明还缺什么。</p></div>
         </div>
         <a class="feature-story reveal" href="#/story/${featured.id}">
@@ -1541,14 +1526,14 @@ function renderToolsPage(params) {
   <section class="tools-page">
     <header class="tools-hero">
       <div class="wrap tools-hero-grid">
-        <div class="reveal"><span class="kicker">TOOLS / 04 · 实用工具</span><h1>出发前，<br />把交通、天气和开放情况查好。</h1></div>
+        <div class="reveal"><span class="kicker">TOOLS / 04 · 实用工具</span><h1>实用工具</h1></div>
         <div class="tools-hero-side reveal"><p>城区天气已接入中国天气网；景区开放、索道和班次尚未接入实时数据，相关信息请以官方公告为准。</p></div>
       </div>
     </header>
 
     <section class="section-tight" id="weather">
       <div class="wrap">
-        <div class="section-head reveal"><div><span class="kicker">LIVE DATA / 实时数据</span><h2>城区天气已接入，<br />景区开放和交通班次仍需查询。</h2></div><p>天气卡片会显示数据来源和观测时间。景区开放、索道运营与交通班次没有实时接口，不会用旧数据代替当天信息。</p></div>
+        <div class="section-head reveal"><div><span class="kicker">LIVE DATA / 实时数据</span><h2>城区天气与景区预报</h2></div><p>天气卡片会显示数据来源和观测时间。景区开放、索道运营与交通班次没有实时接口，不会用旧数据代替当天信息。</p></div>
         <div class="weather-panel reveal" id="weather-live" data-weather-widget="full" aria-live="polite"><span class="weather-loading">正在获取萍乡实时天气…</span></div>
         <div class="live-data-grid two">${liveCards}</div>
       </div>
@@ -1556,7 +1541,7 @@ function renderToolsPage(params) {
 
     <section class="section-tight" style="border-top:1px solid var(--line)">
       <div class="wrap">
-        <div class="section-head reveal"><div><span class="kicker">GETTING HERE / 交通</span><h2>先弄清楚自己到哪个站，<br />再安排后面的路程。</h2></div><p>本站不提供静态时刻表。车次、末班和接驳信息，请以 12306、车站公告及当天交通情况为准。</p></div>
+        <div class="section-head reveal"><div><span class="kicker">GETTING HERE / 交通</span><h2>到站与进城交通</h2></div><p>本站不提供静态时刻表。车次、末班和接驳信息，请以 12306、车站公告及当天交通情况为准。</p></div>
         <div class="transport-grid">
           ${transportGuides.map((guide) => `<article class="transport-card reveal"><div class="trans-kicker">${esc(guide.kicker)}</div><h3>${esc(guide.title)}</h3><p>${esc(guide.summary)}</p><ul class="transport-points">${guide.points.map((point) => `<li>${esc(point)}</li>`).join('')}</ul><a class="link-arrow" href="${guide.link.url}" ${guide.link.url.startsWith('#') ? '' : 'target="_blank" rel="noopener noreferrer"'}>${esc(guide.link.label)} <span class="arrow">↗</span></a></article>`).join('')}
         </div>
@@ -1569,7 +1554,7 @@ function renderToolsPage(params) {
         <div class="packing-shell reveal">
           <div class="packing-intro">
             <span class="kicker">WUGONG BASICS / 武功山基础版</span>
-            <h2>东西不必带得太多，<br />关键装备别漏。</h2>
+            <h2>武功山行前打包</h2>
             <p>这是一份基础提醒，不替代专业装备建议。雨天、冬季和过夜行程，需要按天气、路线与个人情况增加保暖、照明和补给。</p>
             <div class="progress-wrap">
               <div class="progress-ring">
@@ -1592,7 +1577,7 @@ function renderToolsPage(params) {
 
     <section class="section-tight">
       <div class="wrap">
-        <div class="section-head reveal"><div><span class="kicker">EFFORT / 强度参考</span><h2>按自己的体力，<br />选合适的路线。</h2></div><p>这里的强度划分仅供行前参考，不是景区或户外机构的官方等级。实际难度还会受到天气、路况、装备和个人体能影响。</p></div>
+        <div class="section-head reveal"><div><span class="kicker">EFFORT / 强度参考</span><h2>徒步强度参考</h2></div><p>这里的强度划分仅供行前参考，不是景区或户外机构的官方等级。实际难度还会受到天气、路况、装备和个人体能影响。</p></div>
         <div class="intensity-layout reveal">
           <div class="intensity-tabs" role="tablist" aria-label="徒步强度">
             ${intensityLevels.map((level, i) => `<button class="intensity-tab ${i === state.intensityIndex ? 'is-active' : ''}" type="button" role="tab" aria-selected="${i === state.intensityIndex}" data-action="select-intensity" data-index="${i}"><span class="int-no">0${i + 1}</span><span class="int-name">${esc(level.label)}</span><span class="int-arrow">→</span></button>`).join('')}
@@ -1604,7 +1589,7 @@ function renderToolsPage(params) {
 
     <section class="section-tight" style="border-top:1px solid var(--line)">
       <div class="wrap">
-        <div class="section-head reveal"><div><span class="kicker">FOOD / 萍乡味觉档案</span><h2>先认认萍乡的地方味道，<br />再去找合口味的店。</h2></div><p>餐馆名单尚未完成实地核验，这一版先介绍菜品和寻找范围，不列“必吃店”。部分照片来自其他地区，只作菜品示意，不代表萍乡店铺实拍。</p></div>
+        <div class="section-head reveal"><div><span class="kicker">FOOD / 萍乡味觉档案</span><h2>萍乡味觉档案</h2></div><p>餐馆名单尚未完成实地核验，这一版先介绍菜品和寻找范围，不列“必吃店”。部分照片来自其他地区，只作菜品示意，不代表萍乡店铺实拍。</p></div>
         <div class="dish-grid">
           ${dishes.map((dish) => `<article class="dish-card reveal"><img src="${dish.image}" alt="${esc(dish.name)}" loading="lazy" /><div class="dish-copy"><div class="dish-tag">${esc(dish.tag)} · ${esc(dish.en)}</div><h3>${esc(dish.name)}</h3><p>${esc(dish.note)}</p><div class="dish-img-note">${esc(dish.imageNote)}</div></div></article>`).join('')}
         </div>
@@ -1617,7 +1602,7 @@ function renderToolsPage(params) {
 
     <section class="section-tight" style="background:var(--paper-deep)">
       <div class="wrap">
-        <div class="section-head reveal"><div><span class="kicker">RAIN PLAN / 雨天备选</span><h2>下雨时，<br />把行程换到城区。</h2></div><p>天气不好时，不建议为了赶行程硬上山。可以改去室内场馆、缩短步行，或把登山计划留到天气合适的时候。</p></div>
+        <div class="section-head reveal"><div><span class="kicker">RAIN PLAN / 雨天备选</span><h2>雨天备选</h2></div><p>天气不好时，不建议为了赶行程硬上山。可以改去室内场馆、缩短步行，或把登山计划留到天气合适的时候。</p></div>
         <div class="rain-grid">
           ${rainyPlans.map((plan) => `<a class="rain-card reveal" href="${plan.href}"><span class="rain-tag">${esc(plan.tag)}</span><h3>${esc(plan.title)}</h3><p>${esc(plan.text)}</p><span class="link-arrow">${esc(plan.link)} <span class="arrow">↗</span></span></a>`).join('')}
         </div>
@@ -1903,6 +1888,15 @@ function setSlide(index) {
     btn.setAttribute('aria-selected', String(i === index));
   });
   const slide = heroSlides[index];
+  state.activeTheme = slide?.themeId || null;
+  $$('.portal-theme-link').forEach((btn) => {
+    const active = btn.dataset.themeId === state.activeTheme;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  const showcase = renderHomeThemeShowcase(state.activeTheme);
+  const currentShowcase = $('#home-theme-showcase');
+  if (currentShowcase) currentShowcase.outerHTML = showcase;
   const no = $('#hero-caption .caption-no');
   const title = $('#hero-caption-title');
   const credit = $('#hero-caption-credit');
@@ -1939,6 +1933,13 @@ function toggleMobileMenu() {
 /* ---------------- global events ---------------- */
 
 const actions = {
+  'select-theme': (el) => {
+    const index = heroSlides.findIndex((slideItem) => slideItem.themeId === el.dataset.themeId);
+    if (index >= 0) {
+      setSlide(index);
+      startCarousel();
+    }
+  },
   'slide-to': (el) => {
     setSlide(Number(el.dataset.slide));
     startCarousel();
