@@ -30,11 +30,23 @@ git push -u origin main
 
 如果使用 GitHub Desktop：Add local repository → 选择此目录 → Publish repository。
 
-> 当前环境没有安装 `git` / `gh`，也没有你的 GitHub 账号凭据，所以我无法代为推送。代码、`.gitignore`、CI 和部署配置已经准备好。
+> 当前仓库已推送：<https://github.com/cmopletelyfalse/buzhuang-pingxiang>。本地没有安装 Git 时，仍可通过 GitHub 网页上传；已有仓库可直接在 GitHub 网页编辑或使用 GitHub Desktop。
 
-## 2. 推荐上线方式：GitHub + Render
+## 2. 推荐上线方式：GitHub + Cloudflare Pages
 
-GitHub Pages 只能托管静态文件，**跑不了 `/api/weather` 天气代理**；要保留真实天气，用 Render 部署 Node 服务。
+当前已上线：**<https://buzhuang-pingxiang.pages.dev/>**。Cloudflare Pages 直接托管静态文件；天气在静态托管下使用 Open-Meteo 回退，仍有来源与更新时间。
+
+更新步骤：
+
+```bash
+wrangler pages deploy cloudflare-pages --project-name buzhuang-pingxiang --branch main
+```
+
+或在 Cloudflare Dashboard → Workers & Pages → `buzhuang-pingxiang` → Create deployment 上传 `cloudflare-pages`。
+
+## 2b. 备选：Render Node 服务
+
+GitHub Pages / Cloudflare Pages 只能托管静态文件；若要使用中国天气网 `/api/weather` 代理，也可以用 Render 部署 Node 服务。
 
 1. 把仓库推到 GitHub。
 2. 打开 <https://render.com>，新建 **Blueprint**。
