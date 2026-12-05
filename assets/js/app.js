@@ -1873,12 +1873,21 @@ function setupReveal() {
 
 /* ---------------- carousel ---------------- */
 
+function heroIsInView() {
+  const hero = $('.hero-portal');
+  if (!hero) return false;
+  const rect = hero.getBoundingClientRect();
+  return rect.bottom > Math.min(140, window.innerHeight * 0.16);
+}
+
 function startCarousel() {
   state.slideTimer && clearInterval(state.slideTimer);
   state.slideIndex = 0;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   state.slideTimer = setInterval(() => {
     if (document.hidden) return;
+    // 用户已经滑过首屏图片后，停止自动切换，避免下方内容在阅读时继续变化。
+    if (!heroIsInView()) return;
     setSlide((state.slideIndex + 1) % heroSlides.length);
   }, 5000);
 }
