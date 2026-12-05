@@ -296,6 +296,7 @@ export class Map3D {
     this.controls.maxPolarAngle = Math.PI * 0.49;
     this.controls.enablePan = this.mode !== 'preview';
     this.controls.enabled = this.mode !== 'preview';
+    this.controls.addEventListener('start', () => { this.userInteracted = true; });
 
     this.districtGroup = new THREE.Group();
     this.overlayGroup = new THREE.Group();
@@ -726,7 +727,7 @@ export class Map3D {
     this.mapCenter = new THREE.Vector3((minX + maxX) / 2, EXTRUDE_HEIGHT * 0.38, (minZ + maxZ) / 2);
     const span = Math.max(maxX - minX, maxZ - minZ);
     const aspect = (this.container.clientWidth || 1) / (this.container.clientHeight || 1);
-    const portraitFactor = aspect < 1.05 ? 1.6 : aspect < 1.25 ? 1.18 : 1;
+    const portraitFactor = aspect < 0.86 ? 1.5 : aspect < 1.05 ? 1.22 : aspect < 1.25 ? 1.06 : 1;
     this.cityView = {
       target: this.mapCenter.clone(),
       position: new THREE.Vector3(this.mapCenter.x, span * 0.52 * portraitFactor, this.mapCenter.z + span * 0.68 * portraitFactor),
@@ -738,6 +739,7 @@ export class Map3D {
     this.controls.target.copy(this.cityView.target);
     this.camera.position.copy(this.cityView.position);
     this.controls.update();
+    this.fitCityToViewport();
   }
 
   getClusterCell() {
@@ -874,6 +876,43 @@ export class Map3D {
     this.onDistrictClick(name);
   }
 
+  fitCityToViewport() {
+    if (!this.cityView || !this.districtGroup) return;
+    const target = this.cityView.target.clone();
+    const direction = this.cityView.position.clone().sub(target).normalize();
+    const points = [];
+    this.districtGroup.updateMatrixWorld(true);
+    this.districtGroup.traverse((object) => {
+      const positions = object.geometry?.attributes?.position;
+      if (!positions) return;
+      const step = Math.max(1, Math.floor(positions.count / 260));
+      for (let i = 0; i < positions.count; i += step) {
+        points.push(object.localToWorld(new THREE.Vector3().fromBufferAttribute(positions, i)));
+      }
+    });
+    if (!points.length) return;
+    let distance = this.cityView.position.distanceTo(target);
+    for (let i = 0; i < 14; i += 1) {
+      this.camera.position.copy(target).add(direction.clone().multiplyScalar(distance));
+      this.camera.lookAt(target);
+      this.camera.updateMatrixWorld(true);
+      let maxX = 0;
+      let maxY = 0;
+      points.forEach((point) => {
+        const projected = point.clone().project(this.camera);
+        maxX = Math.max(maxX, Math.abs(projected.x));
+        maxY = Math.max(maxY, Math.abs(projected.y));
+      });
+      const excess = Math.max(maxX / 0.92, maxY / 0.88);
+      if (excess <= 1.01) break;
+      distance *= excess * 1.01;
+    }
+    const aspect = (this.container.clientWidth || 1) / (this.container.clientHeight || 1);
+    if (aspect < 1.05) distance *= 0.82;
+    this.cityView.position.copy(target).add(direction.multiplyScalar(distance));
+    this.cameraGoal = { position: this.cityView.position.clone(), target: target.clone() };
+  }
+
   focusDistrict(name) {
     const feature = this.districts.find((item) => item.properties.name === name);
     if (!feature) return;
@@ -897,6 +936,7 @@ export class Map3D {
   }
 
   resetCity() {
+    this.userInteracted = false;
     this.selectedDistrict = null;
     this.expandedCells.clear();
     this.districtMeshes.forEach((item) => {
@@ -1061,6 +1101,7 @@ export class Map3D {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    if (!this.selectedDistrict && !this.userInteracted) this.fitCityToViewport();
   }
 
   animate() {
