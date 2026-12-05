@@ -284,6 +284,51 @@ function nearbyPoints(point, limit = 5) {
     .slice(0, limit);
 }
 
+function renderMapHoverPanel(pointId, locked = false) {
+  const host = $('#map-hover-panel');
+  if (!host) return;
+  const point = pointId ? getEnrichedPoint(pointId) : null;
+  if (!point) {
+    host.classList.remove('is-locked');
+    host.innerHTML = '<div class="map-hover-default"><strong>地图点位</strong><p>把鼠标移到标记上查看资料，点击标记可锁定；手机上点击标记打开底部详情。</p></div>';
+    return;
+  }
+  const category = mapPointCategories.find((item) => item.id === getPointCategory(point)) || mapPointCategories[0];
+  const image = point.image
+    ? `<img src="${point.image}" alt="${esc(point.imageAlt || point.name)}" loading="lazy" />`
+    : `<div class="map-hover-noimg" style="--cat-color:${category.color}">${esc(point.name)}<small>暂无可靠实拍</small></div>`;
+  host.classList.toggle('is-locked', locked);
+  host.innerHTML = `<div class="map-hover-card">
+    <div class="map-hover-image">${image}</div>
+    <div class="map-hover-body">
+      <div class="map-hover-top"><span class="map-hover-cat"><i style="--cat-color:${category.color}"></i>${esc(category.label)}</span><span>${esc(point.district)}</span></div>
+      <h3>${esc(point.name)}</h3>
+      <p>${esc(point.tagline)}</p>
+      <dl>
+        <div><dt>来源</dt><dd>${esc(sourceTypes[point.sourceType]?.label || '未核实')}</dd></div>
+        <div><dt>开放</dt><dd>${esc(openStatuses[point.openStatus]?.label || '未知')}</dd></div>
+      </dl>
+      <div class="map-hover-actions">
+        <button type="button" class="btn btn-outline" data-action="open-point" data-point-id="${point.id}">查看完整详情 <span>↗</span></button>
+        ${locked ? '<button type="button" class="map-hover-clear" data-action="clear-map-point">清除选择 ×</button>' : '<span class="map-hover-hint">点击标记可锁定</span>'}
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleMapPointClick(id) {
+  const point = getEnrichedPoint(id);
+  if (!point) return;
+  state.activePointId = id;
+  state.lockedPointId = id;
+  state.map3d?.setLockedPoint(id);
+  renderMapHoverPanel(id, true);
+  $$('[data-map-point]').forEach((el) => el.classList.toggle('is-active', el.dataset.mapPoint === id));
+  if (window.matchMedia('(max-width: 900px)').matches) {
+    openPointPanel(id, { fromMap: true });
+  }
+}
+
 function openPointPanel(id, { fromMap = false } = {}) {
   const point = getEnrichedPoint(id);
   if (!point) return;
@@ -941,6 +986,8 @@ function renderExplore(params) {
   state.openFilter = 'all';
   state.visitOnly = false;
   state.category = 'all';
+  state.lockedPointId = null;
+  state.hoverPointId = null;
 
   const visible = filteredPoints();
   app.innerHTML = `
@@ -982,6 +1029,9 @@ function renderExplore(params) {
             <span class="status-quick"><span class="dot"></span>三维矢量底图</span>
           </div>
         </div>
+        <div class="map-hover-panel" id="map-hover-panel" aria-live="polite">
+          <div class="map-hover-default"><strong>地图点位</strong><p>把鼠标移到标记上查看资料，点击标记可锁定；手机上点击标记打开底部详情。</p></div>
+        </div>
         <div class="point-list-wrap">
           <div class="point-list-head"><span id="point-count" aria-live="polite">${visible.length} 个点位</span><span>按编辑顺序排列 · 演示内容</span></div>
           <div class="point-list" id="point-list">${renderPointList(visible)}</div>
@@ -991,6 +1041,12 @@ function renderExplore(params) {
         <div id="three-map" class="three-map-canvas" aria-label="萍乡三维行政区地图"></div>
         <div class="map-overlay-top">
           <div class="map-caption"><strong>萍乡三维行政区地图</strong>五个区县拼接成完整市域；点位按经纬度映射，区域示意点位不伪装成精确入口。<span class="map-scale-note">3D VECTOR · DXF / WGS84</span></div>
+          <div class="basemap-switch" role="group" aria-label="底图样式">
+            <button type="button" data-action="set-basemap" data-basemap="satellite" class="${state.basemap === 'satellite' ? 'is-active' : ''}">卫星影像</button>
+            <button type="button" data-action="set-basemap" data-basemap="hybrid" class="${state.basemap === 'hybrid' ? 'is-active' : ''}">卫星＋路名</button>
+            <button type="button" data-action="set-basemap" data-basemap="clean" class="${state.basemap === 'clean' ? 'is-active' : ''}">简洁行政区</button>
+          </div>
+          <div class="basemap-status" id="basemap-status">Sentinel-2 影像 · 加载中…</div>
         </div>
         <div class="map3d-controls" aria-label="三维地图控制">
           <button class="map-control" type="button" data-action="map3d-zoom-in" aria-label="放大地图">+</button>
@@ -1017,11 +1073,36 @@ function renderExplore(params) {
       mode: 'explore',
       points: visible,
       category: state.category,
-      onPointClick: (id) => openPointPanel(id, { fromMap: true }),
+      basemap: state.basemap,
+      onPointClick: (id) => handleMapPointClick(id),
+      onPointHover: (id) => {
+        state.hoverPointId = id;
+        if (!state.lockedPointId) renderMapHoverPanel(id);
+      },
       onDistrictClick: () => {},
+      onBasemapChange: (style, ready) => {
+        state.basemap = style;
+        $$('[data-action="set-basemap"]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.basemap === style));
+        const status = $('#basemap-status');
+        if (status) status.textContent = !ready && style !== 'clean'
+          ? 'Sentinel-2 影像 · 加载中…'
+          : style === 'clean'
+            ? '简洁行政区 · 本地 DXF 边界'
+            : style === 'hybrid'
+              ? 'Sentinel-2 影像 + © OpenStreetMap 道路地名 · 非实时'
+              : 'Sentinel-2 cloudless 2024 · CC BY-NC-SA 4.0 · 非实时';
+      },
+      onBasemapError: (message) => {
+        state.basemap = 'clean';
+        const status = $('#basemap-status');
+        if (status) status.textContent = message;
+      },
     });
+    renderMapHoverPanel(state.lockedPointId, !!state.lockedPointId);
     if (state.activePointId && getPoint(state.activePointId)) {
       const point = getEnrichedPoint(state.activePointId);
+      state.lockedPointId = point.id;
+      renderMapHoverPanel(point.id, true);
       state.map3d.setActive?.(point.id);
       setTimeout(() => {
         state.map3d?.focusPoint(point);
@@ -1086,6 +1167,13 @@ function updateExploreResults() {
   $('#point-count').textContent = `${list.length} 个点位`;
   state.map3d?.setPoints(list);
   state.map3d?.setActive?.(state.activePointId);
+  if (state.lockedPointId && !list.some((point) => point.id === state.lockedPointId)) {
+    state.lockedPointId = null;
+    state.map3d?.clearLockedPoint();
+    renderMapHoverPanel(null);
+  } else if (state.lockedPointId) {
+    renderMapHoverPanel(state.lockedPointId, true);
+  }
 }
 
 function debounce(fn, wait) {
@@ -2075,6 +2163,18 @@ const actions = {
   'map-zoom-in': () => (state.map || state.routeMap)?.zoomIn(),
   'map-zoom-out': () => (state.map || state.routeMap)?.zoomOut(),
   'map-reset': () => (state.map || state.routeMap)?.reset(),
+  'set-basemap': (el) => {
+    state.basemap = el.dataset.basemap || 'clean';
+    state.map3d?.setBasemap(state.basemap);
+    $$('[data-action="set-basemap"]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.basemap === state.basemap));
+  },
+  'clear-map-point': () => {
+    state.activePointId = null;
+    state.lockedPointId = null;
+    state.map3d?.clearLockedPoint();
+    $$('[data-map-point]').forEach((el) => el.classList.remove('is-active'));
+    renderMapHoverPanel(null);
+  },
   'filter-category': (el) => {
     state.category = el.dataset.category || 'all';
     $$('[data-action="filter-category"]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.category === state.category));

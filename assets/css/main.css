@@ -2177,6 +2177,7 @@ body[data-page="explore"] .site-footer {
   left: 20px;
   right: 20px;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
@@ -9461,4 +9462,61 @@ a.visit-nav:hover {
   .map-panel-3d .map-route-cta { display: none; }
   .map-panel-3d .map3d-legend { bottom: 12px; }
   .map-panel-3d .map-help { display: none; }
+}
+
+/* =========================================================
+   ROUND 10 · 卫星底图 / 点位标签 / 悬停信息
+   ========================================================= */
+
+.basemap-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+  pointer-events: auto;
+}
+.basemap-switch button {
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  background: rgba(246, 241, 231, 0.88);
+  color: var(--ink-3);
+  font-size: 8px;
+  cursor: pointer;
+}
+.basemap-switch button.is-active { border-color: var(--ink); color: var(--ink); background: var(--paper); }
+.basemap-status { flex-basis: 100%; max-width: 360px; margin-top: 6px; color: var(--ink-3); font-size: 7px; line-height: 1.5; letter-spacing: .05em; }
+
+.map-hover-panel {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.map-hover-panel.is-locked { background: var(--paper-soft); }
+.map-hover-default strong { display: block; font-family: var(--font-display); font-size: 12px; }
+.map-hover-default p { margin-top: 4px; color: var(--ink-3); font-size: 8px; line-height: 1.7; }
+.map-hover-card { display: grid; grid-template-columns: 74px 1fr; gap: 10px; }
+.map-hover-image { width: 74px; height: 62px; overflow: hidden; background: var(--forest); }
+.map-hover-image img { width: 100%; height: 100%; object-fit: cover; }
+.map-hover-noimg { width: 100%; height: 100%; display: grid; place-content: center; padding: 5px; color: var(--white); font-size: 8px; line-height: 1.4; background: color-mix(in srgb, var(--cat-color) 70%, #1d2c25); }
+.map-hover-noimg small { margin-top: 2px; color: rgba(255,255,255,.6); font-size: 6px; }
+.map-hover-body { min-width: 0; }
+.map-hover-top { display: flex; justify-content: space-between; gap: 8px; color: var(--ink-3); font-size: 7px; }
+.map-hover-cat { display: inline-flex; align-items: center; gap: 4px; }
+.map-hover-cat i { width: 6px; height: 6px; border-radius: 50%; background: var(--cat-color); }
+.map-hover-body h3 { margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-size: 15px; }
+.map-hover-body > p { margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--ink-3); font-size: 8px; line-height: 1.55; }
+.map-hover-body dl { display: flex; gap: 12px; margin-top: 5px; }
+.map-hover-body dl div { display: flex; gap: 4px; font-size: 7px; }
+.map-hover-body dt { color: var(--ink-4); }
+.map-hover-body dd { color: var(--ink-2); }
+.map-hover-actions { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.map-hover-actions .btn { padding: 5px 7px; font-size: 7px; }
+.map-hover-clear { border: 0; background: none; color: var(--chili-deep); font-size: 7px; cursor: pointer; }
+.map-hover-hint { color: var(--ink-4); font-size: 7px; }
+
+@media (max-width: 900px) {
+  .map-hover-panel { display: none; }
+  .basemap-status { font-size: 6px; }
+  .basemap-switch { margin-top: 6px; }
+  .basemap-switch button { padding: 5px 6px; font-size: 7px; }
 }

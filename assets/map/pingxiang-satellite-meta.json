@@ -1,0 +1,13 @@
+{
+  "zoom": 12,
+  "west": 113.466796875,
+  "south": 26.82407078047018,
+  "east": 114.521484375,
+  "north": 28.149503211544573,
+  "width": 3072,
+  "height": 4352,
+  "satellite_source": "Sentinel-2 cloudless 2024, EOX / contains modified Copernicus Sentinel data 2024",
+  "satellite_license": "CC BY-NC-SA 4.0",
+  "labels_source": "OpenStreetMap contributors, tile.openstreetmap.de",
+  "labels_license": "ODbL 1.0"
+}

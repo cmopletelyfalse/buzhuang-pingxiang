@@ -119,3 +119,10 @@
 - 区县边界：用户提供的 QGIS DXF `寻味萍乡.dxf` 转出的 GeoJSON（`assets/map/pingxiang-dxf.geojson`），用于生成五区县立体模型；未使用手绘多边形替代真实边界。
 - 边界仅用于可视化与点位定位参考，不用于测绘、导航或行政界线认定；正式发布前仍需核对相关审图与授权要求。
 - 点位经纬度为现有数据中的 WGS84 近似坐标；`positionPrecision` 非精确点位用半透明底座标注，不伪装成精确入口。
+
+
+## 卫星影像与道路地名（第六轮）
+
+- 卫星影像：Sentinel-2 cloudless 2024，由 EOX IT Services GmbH 提供，含修改后的 Copernicus Sentinel 数据；许可 CC BY-NC-SA 4.0。影像按 Web Mercator 切片拼接、裁切到萍乡边界后作为三维区县顶部纹理，未称为实时画面。
+- 道路地名：OpenStreetMap contributors，ODbL 1.0；使用 `tile.openstreetmap.de` 低流量瓦片生成透明标注层，随本地站点分发时保留署名。
+- 高德地图 JS API 2.0 与天地图均需要 API Key / 安全密钥及相应授权、审图；本项目未获得 Key，因此没有调用其接口，也没有使用来源不明的商业瓦片。正式上线前应替换为已授权的中国大陆地图服务，并核对审图号。

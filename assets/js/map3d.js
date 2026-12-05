@@ -13,6 +13,33 @@ import { mapPointCategories, getPointCategory } from './data.js';
 const GEOJSON_URL = 'assets/map/pingxiang-dxf.geojson';
 const EXTRUDE_HEIGHT = 4200;
 const METERS_PER_LAT = 111320;
+const SATELLITE_URL = 'assets/map/pingxiang-satellite.jpg';
+const ROADS_URL = 'assets/map/pingxiang-roads.png';
+const SATELLITE_META_URL = 'assets/map/pingxiang-satellite-meta.json';
+const CITY_LABEL_IDS = new Set([
+  'wugongshan-summit',
+  'nielong-cave',
+  'yangshimu',
+  'qiushou-square',
+  'shangli-fireworks-expo',
+  'lotus-memorial',
+  'nanzheng-street',
+]);
+
+const MAJOR_LABEL_IDS = new Set([
+  'wugongshan-summit',
+  'wugongshan-meadow',
+  'fayunjie',
+  'nielong-cave',
+  'yangshimu',
+  'qiushou-square',
+  'anyuan-memorial',
+  'shangli-fireworks-expo',
+  'lotus-memorial',
+  'nanzheng-street',
+  'pingxiang-museum',
+  'yangqi-temple',
+]);
 
 const DISTRICT_META = {
   安源区: {
@@ -85,6 +112,7 @@ function createProjection(features) {
   return {
     centerLon,
     centerLat,
+    scaleX,
     bounds: { minLon, maxLon, minLat, maxLat },
     project([lon, lat]) {
       return {
@@ -163,6 +191,57 @@ function makeCountSprite(count) {
   return sprite;
 }
 
+function mercator01(lon, lat) {
+  const x = (lon + 180) / 360;
+  const sin = Math.sin((Math.max(Math.min(lat, 85.05112878), -85.05112878) * Math.PI) / 180);
+  const y = 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI);
+  return { x, y };
+}
+
+function makePointLabel(text, color = '#fff7e8') {
+  const label = String(text || '未命名点位');
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = 'rgba(18, 31, 26, 0.88)';
+  ctx.beginPath();
+  ctx.roundRect(12, 22, canvas.width - 24, 84, 16);
+  ctx.fill();
+  ctx.fillStyle = color;
+  ctx.fillRect(12, 22, 5, 84);
+  ctx.fillStyle = '#fff7e8';
+  ctx.font = '600 38px "Songti SC", "SimSun", serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const shown = label.length > 14 ? `${label.slice(0, 13)}…` : label;
+  ctx.fillText(shown, canvas.width / 2 + 4, canvas.height / 2 + 2);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false });
+  const sprite = new THREE.Sprite(material);
+  sprite.renderOrder = 30;
+  sprite.scale.set(4200, 840, 1);
+  sprite.userData = { text: label };
+  return sprite;
+}
+
+function loadTexture(url) {
+  return new Promise((resolve, reject) => {
+    new THREE.TextureLoader().load(
+      url,
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = 4;
+        resolve(texture);
+      },
+      undefined,
+      () => reject(new Error(`影像加载失败：${url}`)),
+    );
+  });
+}
+
 export class Map3D {
   constructor(container, options = {}) {
     this.container = container;
@@ -171,7 +250,17 @@ export class Map3D {
     this.onPointClick = options.onPointClick || (() => {});
     this.onDistrictClick = options.onDistrictClick || (() => {});
     this.category = options.category || 'all';
+    this.basemap = options.basemap || 'satellite';
+    this.onPointHover = options.onPointHover || (() => {});
+    this.onBasemapChange = options.onBasemapChange || (() => {});
+    this.onBasemapError = options.onBasemapError || (() => {});
     this.selectedDistrict = null;
+    this.hoveredPointId = null;
+    this.lockedPointId = null;
+    this.hoveredDistrict = null;
+    this.satelliteReady = false;
+    this.satelliteError = false;
+    this.labelMode = '';
     this.expandedCells = new Set();
     this.disposed = false;
     this.tooltip = null;
@@ -212,7 +301,14 @@ export class Map3D {
     this.overlayGroup = new THREE.Group();
     this.markerGroup = new THREE.Group();
     this.labelGroup = new THREE.Group();
-    this.scene.add(this.districtGroup, this.overlayGroup, this.markerGroup, this.labelGroup);
+    this.satelliteGroup = new THREE.Group();
+    this.roadGroup = new THREE.Group();
+    this.satelliteOutlineGroup = new THREE.Group();
+    this.districtOverlayGroup = new THREE.Group();
+    this.scene.add(this.districtGroup, this.overlayGroup, this.satelliteGroup, this.roadGroup, this.satelliteOutlineGroup, this.districtOverlayGroup, this.markerGroup, this.labelGroup);
+    this.satelliteGroup.visible = false;
+    this.roadGroup.visible = false;
+    this.satelliteOutlineGroup.visible = false;
 
     this.ambient = new THREE.AmbientLight(0xfff8eb, 2.1);
     this.hemi = new THREE.HemisphereLight(0xfff5e3, 0x607b72, 1.5);
@@ -245,8 +341,10 @@ export class Map3D {
       this.buildDistricts();
       this.buildOverlays();
       this.buildLabels();
+      this.buildDistrictInteractionOverlays();
       this.setCityView();
       this.buildMarkers();
+      await this.buildSatelliteLayer();
       this.resize();
     } catch (error) {
       this.container.innerHTML = `<div class="map3d-error"><strong>行政区边界加载失败</strong><p>${String(error?.message || error).replaceAll('<', '&lt;')}</p></div>`;
@@ -329,6 +427,250 @@ export class Map3D {
     });
   }
 
+  buildDistrictInteractionOverlays() {
+    this.districtInteractionMeshes = new Map();
+    this.districts.forEach((feature) => {
+      const name = feature.properties.name;
+      polygonParts(feature).forEach((poly) => {
+        const outer = ringToShape(poly[0], this.projection);
+        poly.slice(1).forEach((hole) => {
+          const path = new THREE.Path();
+          ringToShape(hole, this.projection, path);
+          outer.holes.push(path);
+        });
+        const geometry = new THREE.ShapeGeometry(outer, 2);
+        geometry.rotateX(-Math.PI / 2);
+        geometry.translate(0, EXTRUDE_HEIGHT + 300, 0);
+        const material = new THREE.MeshBasicMaterial({
+          color: 0xc6382e,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.renderOrder = 6;
+        mesh.visible = false;
+        this.districtOverlayGroup.add(mesh);
+        if (!this.districtInteractionMeshes.has(name)) this.districtInteractionMeshes.set(name, []);
+        this.districtInteractionMeshes.get(name).push(mesh);
+      });
+    });
+  }
+
+  updateDistrictOverlays() {
+    if (!this.districtInteractionMeshes) return;
+    this.districtInteractionMeshes.forEach((meshes, name) => {
+      const selected = name === this.selectedDistrict;
+      const hovered = name === this.hoveredDistrict && !selected;
+      meshes.forEach((mesh) => {
+        mesh.visible = selected || hovered;
+        mesh.material.color.set(selected ? 0xc6382e : 0xfff2da);
+        mesh.material.opacity = selected ? 0.32 : hovered ? 0.13 : 0;
+      });
+    });
+  }
+
+  setHoverDistrict(name) {
+    if (this.hoveredDistrict === name) return;
+    this.hoveredDistrict = name;
+    this.updateDistrictOverlays();
+  }
+
+  async buildSatelliteLayer() {
+    try {
+      const response = await fetch(SATELLITE_META_URL);
+      if (!response.ok) throw new Error(`影像元数据加载失败 ${response.status}`);
+      this.satelliteMeta = await response.json();
+      const [satelliteTexture, roadTexture] = await Promise.all([
+        loadTexture(SATELLITE_URL),
+        loadTexture(ROADS_URL),
+      ]);
+      if (this.disposed) return;
+      this.satelliteTexture = satelliteTexture;
+      this.roadTexture = roadTexture;
+      const satelliteMaterial = new THREE.MeshBasicMaterial({ map: satelliteTexture, toneMapped: false });
+      const roadMaterial = new THREE.MeshBasicMaterial({
+        map: roadTexture,
+        transparent: true,
+        opacity: 0.94,
+        depthWrite: false,
+        toneMapped: false,
+      });
+      this.districts.forEach((feature) => {
+        polygonParts(feature).forEach((poly) => {
+          const geometry = this.createTexturedGeometry(poly, EXTRUDE_HEIGHT + 180);
+          const satelliteMesh = new THREE.Mesh(geometry, satelliteMaterial);
+          satelliteMesh.renderOrder = 2;
+          this.satelliteGroup.add(satelliteMesh);
+          const roadMesh = new THREE.Mesh(geometry.clone(), roadMaterial);
+          roadMesh.renderOrder = 3;
+          this.roadGroup.add(roadMesh);
+          const outline = this.createRingLines(poly, EXTRUDE_HEIGHT + 250, 0xfff6e7, 0.86);
+          this.satelliteOutlineGroup.add(outline);
+        });
+      });
+      this.satelliteReady = true;
+      this.setBasemap(this.basemap);
+    } catch (error) {
+      this.satelliteError = true;
+      this.onBasemapError?.('卫星影像加载失败，已切换到简洁行政区地图。影像与地名均未伪造。');
+      this.setBasemap('clean');
+    }
+  }
+
+  createTexturedGeometry(poly, y) {
+    const outer = ringToShape(poly[0], this.projection);
+    poly.slice(1).forEach((hole) => {
+      const path = new THREE.Path();
+      ringToShape(hole, this.projection, path);
+      outer.holes.push(path);
+    });
+    const geometry = new THREE.ShapeGeometry(outer, 2);
+    geometry.rotateX(-Math.PI / 2);
+    geometry.translate(0, y, 0);
+    this.applyMercatorUVs(geometry);
+    return geometry;
+  }
+
+  applyMercatorUVs(geometry) {
+    const meta = this.satelliteMeta;
+    if (!meta) return;
+    const nw = mercator01(meta.west, meta.north);
+    const se = mercator01(meta.east, meta.south);
+    const spanX = se.x - nw.x;
+    const spanY = se.y - nw.y;
+    const position = geometry.attributes.position;
+    const uv = geometry.attributes.uv;
+    for (let i = 0; i < position.count; i += 1) {
+      const lon = this.projection.centerLon + position.getX(i) / this.projection.scaleX;
+      const lat = this.projection.centerLat - position.getZ(i) / METERS_PER_LAT;
+      const m = mercator01(lon, lat);
+      uv.setXY(i, (m.x - nw.x) / spanX, 1 - (m.y - nw.y) / spanY);
+    }
+    uv.needsUpdate = true;
+  }
+
+  createRingLines(poly, y, color, opacity) {
+    const group = new THREE.Group();
+    poly.forEach((ring) => {
+      const points = ring.map((coord) => {
+        const point = this.projection.project(coord);
+        return new THREE.Vector3(point.x, y, point.z);
+      });
+      if (points.length && !points[0].equals(points[points.length - 1])) points.push(points[0].clone());
+      group.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(points),
+        new THREE.LineBasicMaterial({ color, transparent: true, opacity }),
+      ));
+    });
+    return group;
+  }
+
+  setBasemap(style) {
+    this.basemap = ['satellite', 'hybrid', 'clean'].includes(style) ? style : 'clean';
+    const useImage = this.satelliteReady && this.basemap !== 'clean';
+    this.satelliteGroup.visible = useImage;
+    this.roadGroup.visible = useImage && this.basemap === 'hybrid';
+    this.satelliteOutlineGroup.visible = useImage;
+    this.onBasemapChange?.(this.basemap, this.satelliteReady);
+  }
+
+  setHoverPoint(pointId) {
+    if (this.hoveredPointId === pointId) return;
+    this.hoveredPointId = pointId;
+    this.applyMarkerStates();
+    this.onPointHover?.(pointId);
+  }
+
+  setLockedPoint(pointId) {
+    this.lockedPointId = pointId;
+    this.applyMarkerStates();
+  }
+
+  clearLockedPoint() {
+    this.lockedPointId = null;
+    this.applyMarkerStates();
+  }
+
+  applyMarkerStates() {
+    if (!this.markerGroups) return;
+    this.markerGroups.forEach((group, id) => {
+      const hovered = id === this.hoveredPointId;
+      const locked = id === this.lockedPointId;
+      const scale = locked ? 1.32 : hovered ? 1.2 : 1;
+      group.scale.setScalar(scale);
+      group.position.y = (group.userData.baseY || EXTRUDE_HEIGHT + 160) + (locked ? 420 : hovered ? 260 : 0);
+      const label = group.userData.labelSprite;
+      if (label) label.material.opacity = locked ? 1 : hovered ? 1 : 0.9;
+    });
+  }
+
+  updateLabelDensity(force = false) {
+    if (!this.labelSprites || !this.labelSprites.size || !this.cityView) return;
+    const distance = this.camera.position.distanceTo(this.controls.target);
+    const span = this.cityView.span;
+    const mode = this.selectedDistrict
+      ? distance < span * 0.32 ? 'street' : 'district'
+      : distance > span * 0.6 ? 'city' : distance > span * 0.38 ? 'district' : 'street';
+    if (!force && mode === this.labelMode) {
+      this.labelSprites.forEach((sprite) => { sprite.visible = !!sprite.userData.allowed; });
+      this.updateLabelScales(distance);
+      this.applyLabelCollision();
+      return;
+    }
+    this.labelMode = mode;
+    this.labelSprites.forEach((sprite, id) => {
+      const entry = sprite.userData.entry;
+      if (!entry) return;
+      const inDistrict = this.selectedDistrict && entry.point.district?.includes(this.selectedDistrict);
+      const allowed = mode === 'street'
+        || (mode === 'district' && (this.selectedDistrict ? inDistrict : MAJOR_LABEL_IDS.has(id)))
+        || (mode === 'city' && CITY_LABEL_IDS.has(id));
+      sprite.userData.allowed = !!allowed;
+      sprite.visible = !!allowed;
+    });
+    this.updateLabelScales(distance);
+    this.applyLabelCollision();
+  }
+
+  updateLabelScales(distance) {
+    const width = THREE.MathUtils.clamp(distance * 0.28, 6500, 16000);
+    this.labelSprites.forEach((sprite) => {
+      sprite.scale.set(width, width / 4, 1);
+    });
+  }
+
+  applyLabelCollision() {
+    const candidates = [];
+    const world = new THREE.Vector3();
+    const rect = this.container.getBoundingClientRect();
+    this.labelSprites.forEach((sprite, id) => {
+      if (!sprite.visible) return;
+      const priority = id === this.lockedPointId ? 0 : id === this.hoveredPointId ? 1 : MAJOR_LABEL_IDS.has(id) ? 2 : 3;
+      sprite.getWorldPosition(world);
+      const projected = world.clone().project(this.camera);
+      candidates.push({
+        id,
+        sprite,
+        priority,
+        x: (projected.x + 1) * 0.5 * rect.width,
+        y: (-projected.y + 1) * 0.5 * rect.height,
+        visible: projected.z < 1,
+      });
+    });
+    candidates.sort((a, b) => a.priority - b.priority);
+    const boxes = [];
+    candidates.forEach((item) => {
+      const w = item.priority <= 1 ? 230 : 150;
+      const h = item.priority <= 1 ? 44 : 32;
+      const box = { left: item.x - w / 2, right: item.x + w / 2, top: item.y - h, bottom: item.y + 6 };
+      const overlap = boxes.some((other) => !(box.right < other.left || box.left > other.right || box.bottom < other.top || box.top > other.bottom));
+      if (!item.visible || (overlap && item.priority > 1)) item.sprite.visible = false;
+      else boxes.push(box);
+    });
+  }
+
   buildLabels() {
     this.districts.forEach((feature) => {
       const name = feature.properties.name;
@@ -383,9 +725,11 @@ export class Map3D {
     });
     this.mapCenter = new THREE.Vector3((minX + maxX) / 2, EXTRUDE_HEIGHT * 0.38, (minZ + maxZ) / 2);
     const span = Math.max(maxX - minX, maxZ - minZ);
+    const aspect = (this.container.clientWidth || 1) / (this.container.clientHeight || 1);
+    const portraitFactor = aspect < 1.05 ? 1.6 : aspect < 1.25 ? 1.18 : 1;
     this.cityView = {
       target: this.mapCenter.clone(),
-      position: new THREE.Vector3(this.mapCenter.x, span * 0.52, this.mapCenter.z + span * 0.68),
+      position: new THREE.Vector3(this.mapCenter.x, span * 0.52 * portraitFactor, this.mapCenter.z + span * 0.68 * portraitFactor),
       span,
     };
     this.cameraGoal = { position: this.cityView.position.clone(), target: this.cityView.target.clone() };
@@ -396,8 +740,18 @@ export class Map3D {
     this.controls.update();
   }
 
+  getClusterCell() {
+    if (!this.cityView) return 5200;
+    const distance = this.camera.position.distanceTo(this.controls.target);
+    if (distance < this.cityView.span * 0.34) return 0;
+    if (distance < this.cityView.span * 0.54) return 2400;
+    return 5200;
+  }
+
   buildMarkers() {
     this.markerGroup.clear();
+    this.markerGroups = new Map();
+    this.labelSprites = new Map();
     if (!this.projection) return;
     const points = this.points.filter((point) => {
       if (!point.geo || point.geo.length < 2) return false;
@@ -407,9 +761,18 @@ export class Map3D {
     });
     if (this.selectedDistrict) {
       points.forEach((point) => this.addPointMarker(point));
+      this.updateLabelDensity(true);
+      this.applyMarkerStates();
       return;
     }
-    const cell = 5200;
+    const cell = this.getClusterCell();
+    this.currentClusterCell = cell;
+    if (cell === 0) {
+      points.forEach((point) => this.addPointMarker(point));
+      this.updateLabelDensity(true);
+      this.applyMarkerStates();
+      return;
+    }
     const groups = new Map();
     points.forEach((point) => {
       const projected = this.projection.project(point.geo);
@@ -419,12 +782,22 @@ export class Map3D {
     });
     groups.forEach((items, key) => {
       if (items.length > 1 && !this.expandedCells.has(key)) {
-        const avg = items.reduce((acc, item) => ({ x: acc.x + item.projected.x / items.length, z: acc.z + item.projected.z / items.length }), { x: 0, z: 0 });
-        this.addClusterMarker(avg, items, key);
+        // 主要地标不隐藏进聚合点，保证全市视角始终能看到关键名称。
+        const major = items.filter((item) => MAJOR_LABEL_IDS.has(item.point.id));
+        const rest = items.filter((item) => !MAJOR_LABEL_IDS.has(item.point.id));
+        major.forEach((item) => this.addPointMarker(item.point));
+        if (rest.length > 1) {
+          const avg = rest.reduce((acc, item) => ({ x: acc.x + item.projected.x / rest.length, z: acc.z + item.projected.z / rest.length }), { x: 0, z: 0 });
+          this.addClusterMarker(avg, rest, `${key}:rest`);
+        } else {
+          rest.forEach((item) => this.addPointMarker(item.point));
+        }
       } else {
         items.forEach((item) => this.addPointMarker(item.point));
       }
     });
+    this.updateLabelDensity(true);
+    this.applyMarkerStates();
   }
 
   addPointMarker(point) {
@@ -458,6 +831,14 @@ export class Map3D {
       group.add(ring);
     }
     this.markerGroup.add(group);
+    group.userData.baseY = group.position.y;
+    this.markerGroups.set(point.id, group);
+    const label = makePointLabel(point.name, color);
+    label.position.set(0, stemHeight + 760, 0);
+    label.userData.entry = { point };
+    group.add(label);
+    group.userData.labelSprite = label;
+    this.labelSprites.set(point.id, label);
   }
 
   addClusterMarker(position, items, key) {
@@ -487,6 +868,7 @@ export class Map3D {
     });
     const meta = DISTRICT_META[name];
     this.showDistrictInfo(name, meta?.intro || '');
+    this.updateDistrictOverlays();
     if (focus) this.focusDistrict(name);
     this.buildMarkers();
     this.onDistrictClick(name);
@@ -522,6 +904,7 @@ export class Map3D {
       item.sideMaterial.color.copy(new THREE.Color(item.baseColor).multiplyScalar(0.6));
     });
     this.hideDistrictInfo();
+    this.updateDistrictOverlays();
     if (this.cityView) this.cameraGoal = { position: this.cityView.position.clone(), target: this.cityView.target.clone() };
     this.buildMarkers();
   }
@@ -586,6 +969,12 @@ export class Map3D {
     this.renderer.domElement.addEventListener('pointerup', this.onPointerUp);
     this.renderer.domElement.addEventListener('pointermove', this.onPointerMove);
     this.renderer.domElement.addEventListener('dblclick', this.onDoubleClick);
+    this.onPointerLeave = () => {
+      this.setHoverPoint(null);
+      this.setHoverDistrict(null);
+      this.hideTooltip();
+    };
+    this.renderer.domElement.addEventListener('pointerleave', this.onPointerLeave);
   }
 
   updatePointer(event) {
@@ -593,9 +982,23 @@ export class Map3D {
     this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     const hit = this.raycast();
-    if (hit?.type === 'point' || hit?.type === 'cluster') this.showTooltip(event, hit);
-    else if (hit?.type === 'district') this.showTooltip(event, hit);
-    else this.hideTooltip();
+    if (hit?.type === 'point') {
+      this.setHoverPoint(hit.point.id);
+      this.setHoverDistrict(null);
+      this.showTooltip(event, hit);
+    } else if (hit?.type === 'cluster') {
+      this.setHoverPoint(null);
+      this.setHoverDistrict(null);
+      this.showTooltip(event, hit);
+    } else if (hit?.type === 'district') {
+      this.setHoverPoint(null);
+      this.setHoverDistrict(hit.name);
+      this.showTooltip(event, hit);
+    } else {
+      this.setHoverPoint(null);
+      this.setHoverDistrict(null);
+      this.hideTooltip();
+    }
   }
 
   raycast() {
@@ -619,7 +1022,10 @@ export class Map3D {
     this.updatePointer(event);
     const hit = this.raycast();
     if (!execute || !hit) return hit;
-    if (hit.type === 'point') this.onPointClick(hit.pointId);
+    if (hit.type === 'point') {
+      this.setLockedPoint(hit.pointId);
+      this.onPointClick(hit.pointId);
+    }
     else if (hit.type === 'cluster') {
       this.expandedCells.add(hit.key);
       this.buildMarkers();
@@ -661,6 +1067,9 @@ export class Map3D {
     if (this.disposed) return;
     this.animationFrame = requestAnimationFrame(() => this.animate());
     this.controls.update();
+    this.labelTick = (this.labelTick || 0) + 1;
+    if (this.labelTick % 12 === 0) this.updateLabelDensity(false);
+    if (this.labelTick % 20 === 0 && this.currentClusterCell !== undefined && this.currentClusterCell !== this.getClusterCell()) this.buildMarkers();
     if (this.cameraGoal) {
       this.camera.position.lerp(this.cameraGoal.position, 0.08);
       this.controls.target.lerp(this.cameraGoal.target, 0.08);
@@ -677,6 +1086,7 @@ export class Map3D {
     this.renderer?.domElement?.removeEventListener('pointerup', this.onPointerUp);
     this.renderer?.domElement?.removeEventListener('pointermove', this.onPointerMove);
     this.renderer?.domElement?.removeEventListener('dblclick', this.onDoubleClick);
+    this.renderer?.domElement?.removeEventListener('pointerleave', this.onPointerLeave);
     this.controls?.dispose();
     this.renderer?.dispose();
     this.container.innerHTML = '';
