@@ -573,7 +573,7 @@ function renderHome() {
           <span class="kicker">ONE MAP / 综合探索地图</span>
           <h2>萍乡综合地图</h2>
         </div>
-        <p>历史、山野、市民生活和餐饮消费都在同一张地图上。这里只做入口，不在这里展开全部信息；点进去再按图层筛选。</p>
+        <p>五个区县在同一张立体地图上。这里只做入口，不在这里展开全部信息；点进去再按点位分类筛选。</p>
       </div>
       <div class="home-map-frame reveal">
         <div id="home-map" class="home-map-canvas" aria-label="萍乡综合探索地图预览"></div>
@@ -583,7 +583,7 @@ function renderHome() {
         </div>
       </div>
       <div class="home-map-legend reveal">
-        ${mapLayers.map((layer) => `<span><i style="--layer-color:${layer.color}"></i>${esc(layer.name)}<em>${countByMapLayer(layer.id)}</em></span>`).join('')}
+        ${mapPointCategories.map((category) => `<span><i style="--layer-color:${category.color}"></i>${esc(category.label)}<em>${points.filter((point) => getPointCategory(point) === category.id).length}</em></span>`).join('')}
         <a class="link-arrow" href="#/explore">打开完整地图 <span class="arrow">↗</span></a>
       </div>
     </div>
@@ -599,7 +599,7 @@ function renderHome() {
         ${featuredPoints.map((point, i) => renderPointCard(point, i + 1)).join('')}
       </div>
       <div style="margin-top:36px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
-        <span style="color:var(--ink-3);font-size:10px;letter-spacing:.06em">${points.length} 个点位 · ${mapLayers.length} 个图层 · 来源、开放状态与位置精度分别标注</span>
+        <span style="color:var(--ink-3);font-size:10px;letter-spacing:.06em">${points.length} 个点位 · ${mapPointCategories.length} 类标记 · 来源、开放状态与位置精度分别标注</span>
         <a class="link-arrow" href="#/explore">打开完整地图 <span class="arrow">↗</span></a>
       </div>
     </div>
