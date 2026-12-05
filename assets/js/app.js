@@ -4,7 +4,7 @@
    ========================================================= */
 
 import {
-  site, layers, mapLayers, themes, statuses, ratingDimensions, sourceTypes, openStatuses, positionPrecisions, anyuanTopic,
+  site, layers, mapLayers, mapPointCategories, getPointCategory, themes, statuses, ratingDimensions, sourceTypes, openStatuses, positionPrecisions, anyuanTopic,
   points, routes as routeData, stories, storyCategories,
   transportGuides, packingGroups, intensityLevels, dishes, rainyPlans,
   liveDataModules, photoCredits, verificationLegend,
@@ -24,6 +24,11 @@ const toastEl = $('#toast');
 const FAV_KEY = 'bzp_favorites_v1';
 const PACK_KEY = 'bzp_packing_v1';
 const MAP_BOUNDS = [[26.90, 113.50], [28.10, 114.45]];
+let map3dLoader = null;
+function loadMap3D() {
+  if (!map3dLoader) map3dLoader = import('./map3d.js').then((module) => module.createMap3D);
+  return map3dLoader;
+}
 
 const state = {
   page: 'home',
@@ -42,7 +47,9 @@ const state = {
   activeTheme: null,
   slideTimer: null,
   map: null,
+  map3d: null,
   homeMap: null,
+  category: 'all',
   routeMap: null,
   routeLayerVisible: false,
   customRoute: [],
@@ -91,6 +98,8 @@ function enrichPoint(point) {
     layerName: mapLayer?.name || layer?.name || '',
     layerIndex: mapLayer?.index || layer?.index || '',
     subLayerName: layer?.name || '',
+    coordinate_system: point.coordinate_system || 'WGS84',
+    description: point.description || point.tagline || '',
     subLayerShort: layer?.short || '',
   };
 }
@@ -279,7 +288,7 @@ function openPointPanel(id, { fromMap = false } = {}) {
   const point = getEnrichedPoint(id);
   if (!point) return;
   state.activePointId = id;
-  state.map?.setActive(id);
+  state.map3d?.setActive?.(id);
   const related = routesForPoint(id);
   const theme = getTheme(point.themeId);
   const dims = ratingDimensions[point.layer] || [];
@@ -324,7 +333,7 @@ function openPointPanel(id, { fromMap = false } = {}) {
     <div class="point-panel-scroll">
       ${hero}
       <div class="point-panel-body">
-        <div class="point-panel-id"><span>POINT / ${String(points.findIndex((p) => p.id === id) + 1).padStart(2, '0')} · ${esc(point.district)}</span><span>真实底图 · 位置近似</span></div>
+        <div class="point-panel-id"><span>POINT / ${String(points.findIndex((p) => p.id === id) + 1).padStart(2, '0')} · ${esc(point.district)}</span><span>三维矢量底图 · 位置近似</span></div>
         <h2>${esc(point.name)}</h2>
         <p class="panel-tagline">${esc(point.tagline)}</p>
         <div class="point-dimensions">
@@ -397,7 +406,7 @@ function openPointPanel(id, { fromMap = false } = {}) {
   if (fromMap) {
     const overlay = $('#point-overlay');
     overlay?.addEventListener('click', (event) => {
-      if (event.target === overlay) state.map?.setActive(null);
+      if (event.target === overlay) state.map3d?.setActive?.(null);
     });
   }
 }
@@ -569,7 +578,7 @@ function renderHome() {
       <div class="home-map-frame reveal">
         <div id="home-map" class="home-map-canvas" aria-label="萍乡综合探索地图预览"></div>
         <div class="home-map-overlay">
-          <span>${points.length} 个点位 · 4 个图层</span>
+          <span>${points.length} 个点位 · 6 类标记</span>
           <a class="btn btn-paper" href="#/explore">进入完整地图 <span class="btn-arrow">↗</span></a>
         </div>
       </div>
@@ -625,13 +634,19 @@ function renderHome() {
     </div>
   </section>
   `;
-  if ($('#home-map')) {
-    state.homeMap?.destroy();
-    state.homeMap = createMap($('#home-map'), {
-      mode: 'preview',
-      points: enrichedPoints,
-      bounds: MAP_BOUNDS,
-      onMarkerClick: (id) => { location.hash = `#/explore?point=${id}`; },
+  const homeMapContainer = $('#home-map');
+  if (homeMapContainer) {
+    loadMap3D().then((createMap3D) => {
+      if (!$('#home-map') || !document.body.contains(homeMapContainer)) return;
+      state.homeMap?.destroy();
+      state.homeMap = createMap3D(homeMapContainer, {
+        mode: 'preview',
+        points: enrichedPoints,
+        onPointClick: (id) => { location.hash = `#/explore?point=${id}`; },
+        onDistrictClick: () => { location.hash = '#/explore'; },
+      });
+    }).catch((error) => {
+      homeMapContainer.innerHTML = `<div class="map3d-error"><strong>三维地图加载失败</strong><p>${String(error?.message || error).replaceAll('<', '&lt;')}</p></div>`;
     });
   }
 }
@@ -818,6 +833,7 @@ function filteredPoints() {
     if (state.sourceFilter !== 'all' && point.sourceType !== state.sourceFilter) return false;
     if (state.openFilter !== 'all' && point.openStatus !== state.openFilter) return false;
     if (state.visitOnly && !point.visit) return false;
+    if (state.category !== 'all' && getPointCategory(point) !== state.category) return false;
     if (!q) return true;
     const haystack = [point.name, point.en, point.district, point.tagline, point.reason, point.layerName, point.subLayerName].join(' ').toLowerCase();
     return haystack.includes(q);
@@ -924,6 +940,7 @@ function renderExplore(params) {
   state.sourceFilter = 'all';
   state.openFilter = 'all';
   state.visitOnly = false;
+  state.category = 'all';
 
   const visible = filteredPoints();
   app.innerHTML = `
@@ -933,7 +950,7 @@ function renderExplore(params) {
         <div class="sidebar-head">
           <div class="map-title-row">
             <span class="kicker">MAP / 01 · 探索</span>
-            <span class="demo-flag">真实底图</span>
+            <span class="demo-flag">三维矢量底图</span>
           </div>
           <h1>萍乡点位地图</h1>
           <p class="map-lede">这张地图把萍乡分成历史文化、自然户外、市民生活和餐饮消费四个图层。主题里的地点和地图上的地点共用同一份点位数据；还没核实的地方，不会被当成已确认推荐。</p>
@@ -962,7 +979,7 @@ function renderExplore(params) {
                 ${Object.entries(openStatuses).map(([id, item]) => `<option value="${id}" ${state.openFilter === id ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}
               </select>
             </label>
-            <span class="status-quick"><span class="dot"></span>真实底图</span>
+            <span class="status-quick"><span class="dot"></span>三维矢量底图</span>
           </div>
         </div>
         <div class="point-list-wrap">
@@ -970,47 +987,50 @@ function renderExplore(params) {
           <div class="point-list" id="point-list">${renderPointList(visible)}</div>
         </div>
       </aside>
-      <div class="map-panel">
-        <div id="explore-map" style="position:absolute;inset:0"></div>
+      <div class="map-panel map-panel-3d">
+        <div id="three-map" class="three-map-canvas" aria-label="萍乡三维行政区地图"></div>
         <div class="map-overlay-top">
-          <div class="map-caption"><strong>萍乡综合探索地图</strong>点位是编辑线索，不是评分排名。待核验点位不参与推荐排序。<span class="map-scale-note">REAL BASEMAP · 点位位置仍需正式核验</span></div>
+          <div class="map-caption"><strong>萍乡三维行政区地图</strong>五个区县拼接成完整市域；点位按经纬度映射，区域示意点位不伪装成精确入口。<span class="map-scale-note">3D VECTOR · DXF / WGS84</span></div>
         </div>
-        <div class="map-controls" aria-label="地图控制">
-          <button class="map-control" type="button" data-action="map-zoom-in" aria-label="放大地图">+</button>
-          <button class="map-control" type="button" data-action="map-zoom-out" aria-label="缩小地图">−</button>
-          <button class="map-control reset" type="button" data-action="map-reset" aria-label="重置地图">复位</button>
-          <button class="map-control boundary ${state.boundaryVisible ? 'is-on' : ''}" type="button" data-action="toggle-boundary" aria-pressed="${state.boundaryVisible}" aria-label="显示或隐藏行政边界">边界</button>
-          <button class="map-control compass" type="button" data-action="map-reset" aria-label="回到全图">N</button>
+        <div class="map3d-controls" aria-label="三维地图控制">
+          <button class="map-control" type="button" data-action="map3d-zoom-in" aria-label="放大地图">+</button>
+          <button class="map-control" type="button" data-action="map3d-zoom-out" aria-label="缩小地图">−</button>
+          <button class="map-control reset" type="button" data-action="map3d-reset" aria-label="返回全市">全市</button>
         </div>
-        <div class="map-legend" aria-label="图例">
-          <button class="legend-toggle" type="button" data-action="toggle-route-layer" aria-pressed="false"><span>路线图层</span><em>关</em></button>
-          <span class="legend-item"><span class="legend-line"></span>可交互点位</span><span class="legend-item"><span class="legend-cluster">3</span>重叠点位 · 点击放大</span>
-          ${mapLayers.map((layer) => `<span class="legend-item"><span class="layer-dot" style="--layer-color:${layer.color}"></span>${esc(layer.name)}</span>`).join('')}
-          <span class="legend-item">行政边界：公开 GeoJSON（示意）</span>
-          <span class="legend-item map-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</span>
+        <div class="map3d-legend" aria-label="点位分类筛选">
+          <span class="map3d-legend-title">点位分类</span>
+          <button class="map3d-legend-item ${state.category === 'all' ? 'is-active' : ''}" type="button" data-action="filter-category" data-category="all">全部</button>
+          ${mapPointCategories.map((category) => `<button class="map3d-legend-item ${state.category === category.id ? 'is-active' : ''}" type="button" data-action="filter-category" data-category="${category.id}"><i style="--cat-color:${category.color}"></i>${esc(category.label)}</button>`).join('')}
         </div>
         <button class="map-route-cta" type="button" data-action="open-nearby-routes"><strong>${routeData.length}</strong> 条路线可查看 <span>↗</span></button>
-        <div class="map-help">真实 OpenStreetMap 底图 · 拖动 / 滚轮 / 双指缩放 · 点击标记看详情</div>
+        <div class="map-help">拖动旋转 · 滚轮缩放 · 点击区县或点位</div>
       </div>
     </div>
     <div id="custom-route-bar" class="custom-route-bar" hidden></div>
   </section>`;
 
-  state.map = createMap($('#explore-map'), {
-    mode: 'explore',
-    points: visible,
-    bounds: MAP_BOUNDS,
-    onMarkerClick: (id) => openPointPanel(id, { fromMap: true }),
+  const mapContainer = $('#three-map');
+  loadMap3D().then((createMap3D) => {
+    if (!$('#three-map') || !document.body.contains(mapContainer)) return;
+    state.map3d?.destroy();
+    state.map3d = createMap3D(mapContainer, {
+      mode: 'explore',
+      points: visible,
+      category: state.category,
+      onPointClick: (id) => openPointPanel(id, { fromMap: true }),
+      onDistrictClick: () => {},
+    });
+    if (state.activePointId && getPoint(state.activePointId)) {
+      const point = getEnrichedPoint(state.activePointId);
+      state.map3d.setActive?.(point.id);
+      setTimeout(() => {
+        state.map3d?.focusPoint(point);
+        openPointPanel(point.id, { fromMap: true });
+      }, 300);
+    }
+  }).catch((error) => {
+    mapContainer.innerHTML = `<div class="map3d-error"><strong>三维地图加载失败</strong><p>${String(error?.message || error).replaceAll('<', '&lt;')}</p></div>`;
   });
-
-  if (state.activePointId && getPoint(state.activePointId)) {
-    const point = getEnrichedPoint(state.activePointId);
-    state.map.setActive(point.id);
-    setTimeout(() => {
-      state.map.focusPoint(point, 14, false);
-      openPointPanel(point.id, { fromMap: true });
-    }, 250);
-  }
 
   const search = $('#map-search');
   if (search) {
@@ -1064,8 +1084,8 @@ function updateExploreResults() {
   const list = filteredPoints();
   $('#point-list').innerHTML = renderPointList(list);
   $('#point-count').textContent = `${list.length} 个点位`;
-  state.map?.setPoints(list);
-  state.map?.setActive(state.activePointId);
+  state.map3d?.setPoints(list);
+  state.map3d?.setActive?.(state.activePointId);
 }
 
 function debounce(fn, wait) {
@@ -1720,7 +1740,7 @@ function renderAboutPage() {
           <h2>下一步接入真实数据</h2>
           <p>当前是纯静态前端：数据在 <code>assets/js/data.js</code>，地图在 <code>assets/js/map.js</code>。接入真实服务时，主要替换以下部分。</p>
           <div class="integration-list">
-            <div class="integration-item"><div><h3>地图引擎</h3><p>当前默认使用 Leaflet + OpenStreetMap 真实底图（<code>map-engine.js</code>）；正式版可新增高德/腾讯适配器并复用同一接口。把近似经纬度替换为经过核验的 GCJ-02 坐标，密钥只放服务端。</p></div></div>
+            <div class="integration-item"><div><h3>地图引擎</h3><p>当前探索地图默认使用 Three.js 三维行政区底图（<code>map3d.js</code>，DXF 边界）；路线地图仍使用 Leaflet + OpenStreetMap。正式版可再加入高德/腾讯适配器。把近似经纬度替换为经过核验的 GCJ-02 坐标，密钥只放服务端。</p></div></div>
             <div class="integration-item"><div><h3>点位与路线数据</h3><p>将 <code>data.js</code> 替换为 API / CMS：点位、路线、文章共用统一 schema；增加审核状态、来源、核验人、核验时间与版本历史。</p></div></div>
             <div class="integration-item"><div><h3>评分与评价</h3><p>接入账号、提交、审核、申诉与反作弊。不同图层使用独立维度，综合分必须公开算法；当前演示评分不得迁移为真实评分。</p></div></div>
             <div class="integration-item"><div><h3>实时数据</h3><p>天气已通过服务端代理中国天气网并缓存；景区开放、索道与班次仍需接入官方数据源。页面显示数据时间戳与来源，没有数据源时继续显示「尚未接入」。</p></div></div>
@@ -1760,6 +1780,8 @@ function cleanup() {
   state.revealObserver = null;
   state.map?.destroy();
   state.map = null;
+  state.map3d?.destroy();
+  state.map3d = null;
   state.homeMap?.destroy();
   state.homeMap = null;
   state.routeMap?.destroy();
@@ -2047,9 +2069,17 @@ const actions = {
     el.classList.toggle('is-on', state.boundaryVisible);
     state.map?.setBoundaryVisible(state.boundaryVisible);
   },
+  'map3d-zoom-in': () => state.map3d?.zoomIn(),
+  'map3d-zoom-out': () => state.map3d?.zoomOut(),
+  'map3d-reset': () => state.map3d?.resetCity(),
   'map-zoom-in': () => (state.map || state.routeMap)?.zoomIn(),
   'map-zoom-out': () => (state.map || state.routeMap)?.zoomOut(),
   'map-reset': () => (state.map || state.routeMap)?.reset(),
+  'filter-category': (el) => {
+    state.category = el.dataset.category || 'all';
+    $$('[data-action="filter-category"]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.category === state.category));
+    updateExploreResults();
+  },
   'filter-route': (el) => {
     state.routeFilter = el.dataset.filter;
     $$('[data-action="filter-route"]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.filter === state.routeFilter));

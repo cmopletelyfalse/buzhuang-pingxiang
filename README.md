@@ -46,8 +46,8 @@ python -m http.server 4173
 ## 预览截图
 
 - `screenshots/home-hero.png` — 极简首屏：站名与四个竖排主题入口
-- `screenshots/map.png` — 真实地图
-- `screenshots/route.png` / `route-map.png` — 路线详情与真实地图预演
+- `screenshots/map.png` — 三维行政区地图
+- `screenshots/route.png` / `route-map.png` — 路线详情与路线地图预演
 - `screenshots/weather.png` — 萍乡城区实况 + 武功山景区预报
 - `screenshots/stories.png` — 萍乡故事
 - `screenshots/topic.png` — 安源专题
@@ -72,23 +72,24 @@ python -m http.server 4173
 每个主题都有独立详情页，展示相关文化、地点、故事和推荐探索路线；主题页与地图共用 `data.js` 中的同一份点位数据。
 
 ### 探索地图
-- **真实地图**：Leaflet 1.9 + OpenStreetMap 真实底图（`tile.openstreetmap.de`），使用近似真实经纬度定位点位，支持：
-  - 拖动平移、滚轮 / 双指缩放、双击缩放
-  - 点击标记打开点位详情
+- **三维行政区地图**：Three.js + ExtrudeGeometry，使用用户提供的 QGIS DXF 边界生成萍乡五个区县的立体模型。
+  - 拖动旋转、滚轮 / 双指缩放、点击区县或点位、双击放大
+  - 区县选中高亮，镜头平滑移动；支持返回全市
+  - 六个点位分类：花炮民俗、辣味餐饮、自然户外、工运历史、购物休憩、日常饮点
+  - 密集点位按距离聚合，点击聚合点展开
+  - 点位按 WGS84 经纬度映射到模型；区域示意点位用半透明底座标明精度
   - 地图页关键词搜索
   - 历史文化 / 自然户外 / 市民生活 / 餐饮消费四个图层筛选
   - 来源 / 开放状态 / 可到访信息筛选
-  - MarkerCluster 自动聚合重叠点位
-  - 默认叠加萍乡市及区县行政边界（公开 GeoJSON 示意，可开关；不用于测绘或精确导航）
-  - 重点点位新增「到访信息」：开放时间、门票/预约、入口/公交、避坑与官方来源。
+  - 重点点位「到访信息」：开放时间、门票/预约、入口/公交、避坑与官方来源。
 - 点位详情显示从萍乡站 / 萍乡北站出发的路网距离与驾车估算（OSRM），以及按距离排序的「附近发现」
 - 「加入自选路线」可选择多个点位，自动生成就近顺序、里程与预计耗时
 - 从点位查看附近路线
 - 点位详情包含推荐理由、停留时间、交通、消费参考、适合人群、避坑、公开旅行者笔记、来源与核验时间。
 - 待核验点位不参与推荐排序，并明确标识。
 - 信息来源、开放状态、位置精度分开标注、分开筛选，不再混成一个“认证状态”。
-- 点位坐标为 WGS-84 近似值，依据 OSM/360地图/公开坐标转换，详情卡中标注坐标来源与精度边界；真实底图带 OpenStreetMap 署名；若 Leaflet 库加载失败，自动退回本地 SVG 示意底图；若瓦片网络异常，会显示底图加载失败提示，标记与列表仍可使用。
-- 当前 `tile.openstreetmap.de` 仅适合低流量原型/演示。正式商用请切换高德、腾讯或自建瓦片并遵守对应许可与审图要求。
+- 点位坐标为 WGS-84 近似值，依据公开坐标转换，详情卡中标注坐标来源与精度边界。行政区底图由 DXF 边界生成，不依赖在线瓦片；路线地图仍使用 Leaflet + OpenStreetMap。
+- 三维底图使用本地 DXF/GeoJSON，不依赖在线瓦片；如用于正式测绘或商业发布，仍需核对行政区划数据的审图与授权要求。
 
 ### 旅行路线
 - 路线库按「全部 / 官方路线 / 独立设计 / 用户投稿」筛选。
@@ -132,12 +133,15 @@ buzhuang-pingxiang/
 │  ├─ css/main.css             # 全部视觉系统与响应式规则
 │  ├─ js/
 │  │  ├─ data.js               # 内容数据层（点位 / 路线 / 文章 / 工具内容）
-│  │  ├─ map-engine.js         # 真实地图选择层：Leaflet / 本地 SVG 回退
+│  │  ├─ map-engine.js         # 路线地图选择层：Leaflet / 本地 SVG 回退
+│  │  ├─ map3d.js              # Three.js 三维行政区地图
+│  │  ├─ map.js                # SVG 备用地图引擎
 │  │  ├─ map.js                # SVG 备用地图引擎
 │  │  ├─ weather.js            # 中国天气网实时天气客户端
 │  │  └─ app.js                # Hash 路由、页面模板、交互
-│  ├─ vendor/                  # 本地 Leaflet + MarkerCluster（无 CDN 依赖）
+│  ├─ vendor/                  # 本地 Leaflet、MarkerCluster、Three.js（无 CDN 依赖）
 │  ├─ map/pingxiang-demo.svg   # 断网/失败时的备用示意底图
+│  ├─ map/pingxiang-dxf.geojson# 用户 DXF 转出的五区县边界
 │  ├─ fonts/                   # Noto Serif SC 子集字体（OFL）
 │  └─ img/                     # 已裁切优化的本地图片
 ├─ research/brief.md           # 本项目使用的事实核验简报（2026-12-01）
@@ -190,7 +194,7 @@ buzhuang-pingxiang/
 ## 接入真实数据时需要修改什么
 
 ### 1. 地图
-- 当前实现：`assets/js/map-engine.js` 的 `LeafletMap`，底图为 OpenStreetMap；`assets/js/map.js` 是可断网回退的 SVG 示意地图。
+- 当前实现：`assets/js/map3d.js` 的 Three.js 三维行政区地图；路线地图使用 `assets/js/map-engine.js` 的 LeafletMap + OpenStreetMap。
 - 保持相同接口：`setPoints()`、`focusPoint()`、`fitToPoints()`、`zoomIn/Out()`、`reset()`、`destroy()`。
 - 若部署在中国大陆且希望使用高德 / 腾讯底图：在 `LeafletMap` 中替换 `tileLayer` 为高德 JS API 适配层，或实现 `AMapAdapter` 并复用同样方法；把 `geo` 坐标转换成 GCJ-02。
 - 高德 Key 必须由服务端签发 `securityJsCode` 或走代理，不提交到公开仓库；遵守地图服务商审图号、标注与商用条款。

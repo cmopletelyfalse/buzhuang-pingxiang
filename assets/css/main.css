@@ -9324,3 +9324,141 @@ a.visit-nav:hover {
   letter-spacing: .06em;
 }
 .map-control.boundary.is-on { background: var(--forest); color: var(--white); }
+
+/* =========================================================
+   ROUND 9 · Three.js 三维行政区地图
+   ========================================================= */
+
+.three-map-canvas,
+.home-map-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f3eee2;
+  touch-action: none;
+}
+
+.three-map-canvas canvas,
+.home-map-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+.map-panel-3d { background: #f3eee2; }
+
+.map3d-controls {
+  position: absolute;
+  z-index: 520;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.map3d-controls .map-control { width: auto; min-width: 38px; padding-inline: 8px; }
+.map3d-controls .map-control.reset { font-size: 8px; }
+
+.map3d-legend {
+  position: absolute;
+  z-index: 520;
+  left: 16px;
+  bottom: 54px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: calc(100% - 32px);
+  padding: 8px;
+  background: rgba(246, 241, 231, 0.9);
+  border: 1px solid rgba(58, 67, 59, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+.map3d-legend-title {
+  margin-right: 4px;
+  color: var(--ink-3);
+  font-size: 8px;
+  letter-spacing: .08em;
+}
+
+.map3d-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 8px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.map3d-legend-item i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cat-color);
+}
+
+.map3d-legend-item.is-active { border-color: var(--ink); color: var(--ink); background: var(--paper); }
+
+.map3d-tooltip {
+  position: absolute;
+  z-index: 700;
+  max-width: 220px;
+  padding: 7px 10px;
+  background: rgba(14, 30, 24, 0.9);
+  color: var(--white);
+  font-size: 10px;
+  line-height: 1.5;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+.map3d-tooltip strong { display: block; font-weight: 500; }
+.map3d-tooltip span { display: block; margin-top: 2px; color: rgba(251, 248, 241, 0.6); font-size: 8px; }
+
+.map3d-district-info {
+  position: absolute;
+  z-index: 540;
+  right: 16px;
+  bottom: 54px;
+  width: min(290px, calc(100% - 32px));
+  padding: 16px;
+  background: rgba(246, 241, 231, 0.94);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 30px rgba(27, 38, 31, 0.12);
+}
+.map3d-district-info strong { display: block; font-family: var(--font-display); font-size: 1.4rem; }
+.map3d-district-info p { margin-top: 8px; color: var(--ink-3); font-size: 10px; line-height: 1.8; }
+.map3d-district-info button { margin-top: 12px; padding: 7px 10px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font-size: 9px; cursor: pointer; }
+
+.map3d-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 30px;
+  text-align: center;
+  color: var(--ink);
+  background: #f3eee2;
+}
+.map3d-error strong { font-family: var(--font-display); font-size: 1.4rem; }
+.map3d-error p { max-width: 360px; margin-top: 10px; color: var(--ink-3); font-size: 11px; line-height: 1.8; }
+
+.home-map-canvas + .home-map-overlay { z-index: 600; }
+
+@media (max-width: 900px) {
+  .map3d-legend { left: 10px; bottom: 46px; max-width: calc(100% - 20px); }
+  .map3d-controls { top: 10px; right: 10px; }
+  .map3d-district-info { right: 10px; bottom: 46px; }
+}
+
+@media (max-width: 900px) {
+  .map-panel-3d .map-route-cta { display: none; }
+  .map-panel-3d .map3d-legend { bottom: 12px; }
+  .map-panel-3d .map-help { display: none; }
+}

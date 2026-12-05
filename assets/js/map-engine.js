@@ -9,7 +9,19 @@ import { DemoMap } from './map.js';
 const OSM_TILES = 'https://tile.openstreetmap.de/{z}/{x}/{y}.png';
 const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
 const BOUNDARY_URL = 'assets/map/pingxiang-boundary.json';
+const DXF_URL = 'assets/map/pingxiang-dxf.geojson';
 let boundaryDataPromise = null;
+let dxfDataPromise = null;
+
+function loadDxfData() {
+  if (!dxfDataPromise) {
+    dxfDataPromise = fetch(DXF_URL).then((response) => {
+      if (!response.ok) throw new Error(`dxf ${response.status}`);
+      return response.json();
+    });
+  }
+  return dxfDataPromise;
+}
 
 function loadBoundaryData() {
   if (!boundaryDataPromise) {
@@ -41,6 +53,7 @@ export class LeafletMap {
     this.mode = options.mode || 'explore';
     this.routePoints = options.routePoints || [];
     this.points = options.points || [];
+    this.basemap = options.basemap || 'osm';
     this.initialBounds = options.bounds || null;
     this.onMarkerClick = options.onMarkerClick || (() => {});
     this.onViewChange = options.onViewChange || (() => {});
@@ -54,7 +67,7 @@ export class LeafletMap {
       maxZoom: 18,
       zoomSnap: 0.5,
       wheelPxPerZoomLevel: 90,
-      preferCanvas: true,
+      preferCanvas: this.basemap !== 'dxf',
       keyboard: true,
       dragging: this.mode !== 'preview',
       scrollWheelZoom: this.mode !== 'preview',
@@ -63,23 +76,28 @@ export class LeafletMap {
       boxZoom: this.mode !== 'preview',
     });
 
-    this.tileLayer = this.L.tileLayer(OSM_TILES, {
-      maxZoom: 18,
-      crossOrigin: true,
-      keepBuffer: 2,
-      attribution: `&copy; <a href="${OSM_COPYRIGHT}">OpenStreetMap</a> contributors`,
-    }).addTo(this.map);
-
-    this.tileLayer.on('tileerror', () => {
-      this.tileErrors += 1;
-      if (this.tileErrors === 6) this.showTileError();
-    });
-
     this.routeLayer = this.L.layerGroup().addTo(this.map);
     this.pointsLayer = this.createPointsLayer();
     this.pointsLayer.addTo(this.map);
 
-    this.boundaryVisible = options.boundary !== false;
+    if (this.basemap === 'dxf') {
+      this.tileLayer = null;
+      this.map.getContainer().classList.add('is-vector-map');
+      this.loadDxfBasemap();
+    } else {
+      this.tileLayer = this.L.tileLayer(OSM_TILES, {
+        maxZoom: 18,
+        crossOrigin: true,
+        keepBuffer: 2,
+        attribution: `&copy; <a href="${OSM_COPYRIGHT}">OpenStreetMap</a> contributors`,
+      }).addTo(this.map);
+      this.tileLayer.on('tileerror', () => {
+        this.tileErrors += 1;
+        if (this.tileErrors === 6) this.showTileError();
+      });
+    }
+
+    this.boundaryVisible = this.basemap === 'osm' && options.boundary !== false;
     this.boundaryLayer = null;
     if (this.boundaryVisible) this.loadBoundary();
 
@@ -106,6 +124,57 @@ export class LeafletMap {
       this.fitToPoints(this.routePoints, 52, animate);
     } else if (this.points.length) {
       this.fitToPoints(this.points, 46, animate);
+    }
+  }
+
+  async loadDxfBasemap() {
+    try {
+      const data = await loadDxfData();
+      if (!this.map || !this.L?.geoJSON) return;
+      const districtStyle = {
+        className: 'dxf-poly dxf-district',
+        color: '#f6efe2',
+        weight: 1.2,
+        opacity: 1,
+        fillColor: '#33586d',
+        fillOpacity: 0.94,
+      };
+      const highlightStyle = {
+        className: 'dxf-poly dxf-highlight',
+        color: '#fff8ec',
+        weight: 1.7,
+        opacity: 1,
+        fillColor: '#c6382e',
+        fillOpacity: 0.97,
+      };
+      const landmarkStyle = {
+        className: 'dxf-poly dxf-landmark',
+        color: '#fff8ec',
+        weight: 1.2,
+        opacity: 1,
+        fillColor: '#a92b22',
+        fillOpacity: 0.98,
+      };
+      this.basemapLayer = this.L.geoJSON(data, {
+        style: (feature) => {
+          const kind = feature?.properties?.kind;
+          if (kind === 'highlight') return highlightStyle;
+          if (kind === 'landmark') return landmarkStyle;
+          return districtStyle;
+        },
+        onEachFeature: (feature, layer) => {
+          if (feature.properties?.kind === 'district') {
+            layer.bindTooltip(feature.properties.name, {
+              permanent: true,
+              direction: 'center',
+              className: 'dxf-label',
+              opacity: 1,
+            });
+          }
+        },
+      }).addTo(this.map);
+    } catch {
+      /* If the custom basemap is unavailable, leave the surface blank rather than faking a map. */
     }
   }
 

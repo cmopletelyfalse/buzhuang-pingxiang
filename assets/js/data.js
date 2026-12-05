@@ -132,6 +132,29 @@ export const mapLayers = [
   }
 ];
 
+export const mapPointCategories = [
+  { id: 'sound', label: '花炮民俗', short: '花炮', color: '#c6533b' },
+  { id: 'taste', label: '辣味餐饮', short: '辣味', color: '#b33a2c' },
+  { id: 'nature', label: '自然户外', short: '自然', color: '#3f6b50' },
+  { id: 'memory', label: '工运历史', short: '工运', color: '#8a5a38' },
+  { id: 'civic', label: '购物休憩', short: '休憩', color: '#4b6372' },
+  { id: 'daily', label: '日常饮点', short: '日常', color: '#a8733f' },
+];
+
+export const getPointCategory = (point) => {
+  if (!point) return 'taste';
+  if (point.themeId === 'sound') return 'sound';
+  if (point.themeId === 'memory') return 'memory';
+  if (point.themeId === 'nature') return 'nature';
+  if (point.mapLayer === 'civic') return 'civic';
+  if (point.mapLayer === 'food') {
+    if (point.layer === 'breakfast' || ['night-food-belt', 'lotus-blood-duck'].includes(point.id)) return 'daily';
+    return 'taste';
+  }
+  if (point.mapLayer === 'history') return 'memory';
+  return 'taste';
+};
+
 export const themes = [
   {
     "id": "sound",
