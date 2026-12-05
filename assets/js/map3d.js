@@ -1069,7 +1069,7 @@ export class Map3D {
     this.controls.update();
     this.labelTick = (this.labelTick || 0) + 1;
     if (this.labelTick % 12 === 0) this.updateLabelDensity(false);
-    if (this.labelTick % 20 === 0 && this.currentClusterCell !== undefined && this.currentClusterCell !== this.getClusterCell()) this.buildMarkers();
+    if (!this.selectedDistrict && this.labelTick % 20 === 0 && this.currentClusterCell !== undefined && this.currentClusterCell !== this.getClusterCell()) this.buildMarkers();
     if (this.cameraGoal) {
       this.camera.position.lerp(this.cameraGoal.position, 0.08);
       this.controls.target.lerp(this.cameraGoal.target, 0.08);
