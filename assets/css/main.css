@@ -9520,3 +9520,28 @@ a.visit-nav:hover {
   .basemap-switch { margin-top: 6px; }
   .basemap-switch button { padding: 5px 6px; font-size: 7px; }
 }
+
+
+/* 手机端：让三维地图成为主视觉，而不是缩在面板中间 */
+@media (max-width: 900px) {
+  .map-panel.map-panel-3d {
+    height: 68svh;
+    min-height: 470px;
+    max-height: 720px;
+  }
+  .map-panel-3d .map3d-legend {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-height: 38px;
+    padding: 5px 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .map-panel-3d .map3d-legend-title { display: none; }
+  .map-panel-3d .map3d-legend-item { flex: 0 0 auto; padding: 5px 6px; }
+  .map-panel-3d .map3d-controls { top: 10px; right: 10px; }
+  .map-panel-3d .map-overlay-top { top: 8px; left: 8px; right: 8px; }
+  .map-panel-3d .basemap-status { max-width: 240px; font-size: 6px; }
+}
