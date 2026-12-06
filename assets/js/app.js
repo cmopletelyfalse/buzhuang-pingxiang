@@ -166,7 +166,8 @@ function updateHeader() {
       (state.page === 'route' && href === '#/routes') ||
       (state.page === 'stories' && href === '#/stories') ||
       (state.page === 'story' && href === '#/stories') ||
-      (state.page === 'tools' && href === '#/tools');
+      (state.page === 'tools' && href === '#/tools') ||
+      (state.page === 'theme' && href.startsWith('#/theme/') && location.hash.startsWith(href));
     link.classList.toggle('is-active', isActive);
     if (isActive) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -583,118 +584,167 @@ const heroSlides = [
 ];
 
 function renderHome() {
-  state.activeTheme = heroSlides[0].themeId;
-  const featuredPoints = ['wugongshan-summit', 'anyuan-memorial', 'nanzheng-street'].map(getEnrichedPoint);
-  const latestStories = [...stories].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  const homeImages = {
+    sound: 'assets/img/home-theme-sound.webp',
+    taste: 'assets/img/home-theme-taste.webp',
+    nature: 'assets/img/home-theme-nature.webp',
+    memory: 'assets/img/home-theme-memory.webp',
+  };
+  const homeImageMeta = {
+    sound: [1200, 801],
+    taste: [1200, 750],
+    nature: [1200, 800],
+    memory: [1200, 644],
+  };
 
   app.innerHTML = `
-  <section class="hero hero-portal" aria-label="寻味萍乡首页">
-    <div class="hero-slides">
-      ${heroSlides.map((slide, i) => `<div class="hero-slide ${i === 0 ? 'is-active' : ''}" data-slide-index="${i}">
-        <img src="${slide.src}" alt="${esc(slide.alt)}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} />
-      </div>`).join('')}
-    </div>
-    <div class="hero-inner">
-      <div class="portal-center">
-        <div class="portal-seal" aria-hidden="true"><span>寻</span></div>
-        <h1>寻味萍乡</h1>
-      </div>
-      <nav class="portal-theme-rail" aria-label="四大主题">
-        ${themes.map((theme) => `<button class="portal-theme-link ${theme.id === heroSlides[0].themeId ? 'is-active' : ''}" type="button" data-action="select-theme" data-theme-id="${theme.id}" aria-pressed="${theme.id === heroSlides[0].themeId}">
-          <span class="portal-theme-no">${theme.index}</span>
-          <strong>${esc(theme.name)}</strong>
-          <em>——${esc(theme.subtitle)}</em>
-        </button>`).join('')}
-      </nav>
-    </div>
-  </section>
-
-  ${renderHomeThemeShowcase(heroSlides[0].themeId)}
-
-  <section class="home-map-section" aria-label="萍乡综合探索地图">
+  <section class="home-theme-portal" aria-labelledby="home-theme-title">
     <div class="wrap">
-      <div class="home-map-head reveal">
-        <div>
-          <span class="kicker">ONE MAP / 综合探索地图</span>
-          <h2>萍乡综合地图</h2>
-        </div>
-        <p>五个区县在同一张立体地图上。这里只做入口，不在这里展开全部信息；点进去再按点位分类筛选。</p>
+      <div class="home-theme-head reveal">
+        <span class="kicker">FOUR WAYS / 四种走法</span>
+        <h1 id="home-theme-title">从四种方式，<br />认识萍乡。</h1>
+        <p>选一个主题进入。每个主题有自己的地点、路线和文章，也有自己看萍乡的角度。</p>
       </div>
-      <div class="home-map-frame reveal">
-        <div id="home-map" class="home-map-canvas" aria-label="萍乡综合探索地图预览"></div>
-        <div class="home-map-overlay">
-          <span>${points.length} 个点位 · 6 类标记</span>
-          <a class="btn btn-paper" href="#/explore">进入完整地图 <span class="btn-arrow">↗</span></a>
-        </div>
-      </div>
-      <div class="home-map-legend reveal">
-        ${mapPointCategories.map((category) => `<span><i style="--layer-color:${category.color}"></i>${esc(category.label)}<em>${points.filter((point) => getPointCategory(point) === category.id).length}</em></span>`).join('')}
-        <a class="link-arrow" href="#/explore">打开完整地图 <span class="arrow">↗</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section featured-points">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div><span class="kicker">SELECTED PLACES / 精选点位</span><h2>精选点位</h2></div>
-        <p>点位会标注资料来源、开放状态和位置精度。信息还不完整的地方，也会直接说明。</p>
-      </div>
-      <div class="point-grid">
-        ${featuredPoints.map((point, i) => renderPointCard(point, i + 1)).join('')}
-      </div>
-      <div style="margin-top:36px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
-        <span style="color:var(--ink-3);font-size:10px;letter-spacing:.06em">${points.length} 个点位 · ${mapPointCategories.length} 类标记 · 来源、开放状态与位置精度分别标注</span>
-        <a class="link-arrow" href="#/explore">打开完整地图 <span class="arrow">↗</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section journal">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div><span class="kicker">RECENTLY UPDATED / 最近更新</span><h2>最近更新</h2></div>
-        <a class="link-arrow" href="#/stories">全部故事 <span class="arrow">↗</span></a>
-      </div>
-      <div class="journal-grid">
-        ${latestStories.map((story) => `<a class="journal-item reveal" href="#/story/${story.id}">
-          <div class="journal-date"><span class="journal-cat">${esc(story.categoryLabel)}</span><span>${esc(story.date)}</span><span>·</span><span>${esc(story.read)}</span></div>
-          <h3>${esc(story.title)}</h3>
-          <p>${esc(story.subtitle)}</p>
-          <span class="link-arrow">阅读故事 <span class="arrow">↗</span></span>
+      <div class="home-theme-grid">
+        ${themes.map((theme, index) => `<a class="home-theme-card home-theme-card-${theme.id} reveal" href="#/theme/${theme.id}" style="--theme:${theme.accent};--theme-soft:${theme.accent}22">
+          <div class="home-theme-card-media">
+            <img src="${homeImages[theme.id]}" width="${homeImageMeta[theme.id][0]}" height="${homeImageMeta[theme.id][1]}" alt="${esc(theme.imageAlt)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} />
+            <span class="home-theme-card-index">${theme.index}</span>
+          </div>
+          <div class="home-theme-card-copy">
+            <span class="home-theme-card-en">${esc(theme.en)}</span>
+            <h2>${esc(theme.name)}</h2>
+            <em>${esc(theme.subtitle)}</em>
+            <p>${esc(theme.intro)}</p>
+            <span class="home-theme-card-link">进入主题 <span>↗</span></span>
+          </div>
         </a>`).join('')}
       </div>
     </div>
   </section>
 
-  <section class="section-tight" style="background:var(--paper-deep)">
-    <div class="wrap" style="text-align:center">
-      <span class="kicker">BEFORE YOU GO / 出发之前</span>
-      <h2 class="display" style="max-width:900px;margin:18px auto 0;font-size:clamp(2rem,4.4vw,3.2rem)">上山前查看天气与开放信息</h2>
-      <p style="max-width:620px;margin:16px auto 0;color:var(--ink-3);font-size:13px;line-height:1.95">查看山地预报、景区开放范围和索道末班时间。天气转坏或信息不明确时，调整行程。</p>
-      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px">
-        <a class="btn" href="#/tools">打开实用工具 <span class="btn-arrow">↗</span></a>
-        <a class="btn btn-outline" href="#/story/wugong-safety">阅读山野安全笔记</a>
+  <section class="home-theme-map-section" id="home-theme-map-section" aria-labelledby="home-theme-map-title">
+    <div class="wrap">
+      <div class="home-theme-map-head reveal">
+        <div>
+          <span class="kicker">THEME MAP / 一张地图</span>
+          <h2 id="home-theme-map-title">四种看法，同一张地图。</h2>
+        </div>
+        <p>向下滚动，地图会跟着主题切换。只看当前主题的点位，其他点位退到后面；点击地图进入完整的综合探索地图。</p>
+      </div>
+      <div class="home-theme-map-stage">
+        <div class="home-theme-map-sticky">
+          <div id="home-theme-map" class="home-theme-map-canvas" aria-label="四大主题三维地图预览">
+            <div class="home-theme-map-loading"><span>地图准备中</span><em>滚动到这里时再加载</em></div>
+          </div>
+          <div class="home-theme-map-overlay">
+            <span id="home-theme-map-current">${esc(themes[0].name)} · ${esc(themes[0].subtitle)}</span>
+            <a href="#/explore">进入综合地图 <span>↗</span></a>
+          </div>
+        </div>
+        <div class="home-theme-map-steps">
+          ${themes.map((theme) => `<article class="home-theme-map-step" data-home-theme-step="${theme.id}" style="--theme:${theme.accent}">
+            <span class="home-theme-map-step-index">${theme.index} / ${esc(theme.en)}</span>
+            <h3>${esc(theme.name)}<em>${esc(theme.subtitle)}</em></h3>
+            <p>${esc(theme.intro)}</p>
+            <div class="home-theme-map-tags">${pointsForTheme(theme.id).slice(0, 5).map((point) => `<span>${esc(point.name)}</span>`).join('')}</div>
+            <a class="home-theme-map-step-link" href="#/theme/${theme.id}">进入${esc(theme.name)} <span>↗</span></a>
+          </article>`).join('')}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-theme-notes" id="home-theme-notes" aria-labelledby="home-theme-notes-title">
+    <div class="wrap">
+      <div class="home-theme-notes-head reveal">
+        <div><span class="kicker">THEMES / 主题简介</span><h2 id="home-theme-notes-title">四种线索</h2></div>
+        <p>不是四份榜单，是四条可以继续往下走的线索。</p>
+      </div>
+      <div class="home-theme-notes-list">
+        ${themes.map((theme) => `<article class="home-theme-note" style="--theme:${theme.accent}">
+          <div class="home-theme-note-head">
+            <span>${theme.index}</span>
+            <h3>${esc(theme.name)}</h3>
+            <em>${esc(theme.subtitle)}</em>
+          </div>
+          <div class="home-theme-note-copy">
+            <p>${esc(theme.longIntro || theme.intro)}</p>
+            <a href="#/theme/${theme.id}">继续看 ${esc(theme.name)} <span>↗</span></a>
+          </div>
+        </article>`).join('')}
       </div>
     </div>
   </section>
   `;
-  const homeMapContainer = $('#home-map');
-  if (homeMapContainer) {
+  setupHomeThemeMap();
+}
+
+function setupHomeThemeMap() {
+  const section = $('#home-theme-map-section');
+  const container = $('#home-theme-map');
+  if (!section || !container) return;
+  const stepItems = $$('[data-home-theme-step]');
+  const currentLabel = $('#home-theme-map-current');
+  let activeTheme = themes[0];
+  let mapRequested = false;
+
+  const applyTheme = (theme) => {
+    if (!theme) return;
+    activeTheme = theme;
+    if (currentLabel) currentLabel.textContent = `${theme.name} · ${theme.subtitle}`;
+    stepItems.forEach((item) => item.classList.toggle('is-active', item.dataset.homeThemeStep === theme.id));
+    state.homeTheme = theme.id;
+    state.homeMap?.setTheme(theme);
+  };
+
+  const ensureMap = () => {
+    if (mapRequested || !document.body.contains(container)) return;
+    mapRequested = true;
     loadMap3D().then((createMap3D) => {
-      if (!$('#home-map') || !document.body.contains(homeMapContainer)) return;
+      if (!document.body.contains(container)) return;
       state.homeMap?.destroy();
-      state.homeMap = createMap3D(homeMapContainer, {
+      container.innerHTML = '';
+      state.homeMap = createMap3D(container, {
         mode: 'preview',
+        quality: 'low',
         points: enrichedPoints,
+        theme: activeTheme,
         onPointClick: (id) => { location.hash = `#/explore?point=${id}`; },
         onDistrictClick: () => { location.hash = '#/explore'; },
+        onEmptyClick: () => { location.hash = '#/explore'; },
       });
+      container.classList.add('is-ready');
+      state.homeMap.setTheme(activeTheme);
     }).catch((error) => {
-      homeMapContainer.innerHTML = `<div class="map3d-error"><strong>三维地图加载失败</strong><p>${String(error?.message || error).replaceAll('<', '&lt;')}</p></div>`;
+      container.innerHTML = `<div class="map3d-error"><strong>三维地图加载失败</strong><p>${String(error?.message || error).replaceAll('<', '&lt;')}</p></div>`;
     });
+  };
+
+  applyTheme(themes[0]);
+
+  if ('IntersectionObserver' in window) {
+    const loadObserver = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        ensureMap();
+        loadObserver.disconnect();
+      }
+    }, { threshold: 0.08 });
+    loadObserver.observe(section);
+
+    const stepObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) applyTheme(getTheme(entry.target.dataset.homeThemeStep));
+      });
+    }, { rootMargin: '-35% 0px -50% 0px', threshold: 0 });
+    stepItems.forEach((item) => stepObserver.observe(item));
+    state.homeStepObserver = stepObserver;
+    state.homeLoadObserver = loadObserver;
+  } else {
+    ensureMap();
   }
 }
+
 
 function renderHomeThemeShowcase(themeId) {
   const theme = getTheme(themeId);
@@ -1866,6 +1916,10 @@ function cleanup() {
   state.slideTimer = null;
   state.revealObserver?.disconnect();
   state.revealObserver = null;
+  state.homeStepObserver?.disconnect();
+  state.homeStepObserver = null;
+  state.homeLoadObserver?.disconnect();
+  state.homeLoadObserver = null;
   state.map?.destroy();
   state.map = null;
   state.map3d?.destroy();
@@ -1952,7 +2006,6 @@ function render() {
   updateChrome(page);
   view();
   if (page === 'home') {
-    startCarousel();
     window.scrollTo({ top: 0, behavior: 'auto' });
   } else if (page === 'explore') {
     window.scrollTo({ top: 0, behavior: 'auto' });
