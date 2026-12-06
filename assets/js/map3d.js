@@ -14,6 +14,7 @@ const GEOJSON_URL = 'assets/map/pingxiang-dxf.geojson';
 const EXTRUDE_HEIGHT = 4200;
 const METERS_PER_LAT = 111320;
 const SATELLITE_URL = 'assets/map/pingxiang-satellite.jpg';
+const SATELLITE_LOW_URL = 'assets/map/pingxiang-satellite-low.jpg';
 const ROADS_URL = 'assets/map/pingxiang-roads.png';
 const SATELLITE_META_URL = 'assets/map/pingxiang-satellite-meta.json';
 const CITY_LABEL_IDS = new Set([
@@ -293,6 +294,8 @@ export class Map3D {
     this.points = options.points || [];
     this.onPointClick = options.onPointClick || (() => {});
     this.onDistrictClick = options.onDistrictClick || (() => {});
+    this.onEmptyClick = options.onEmptyClick || (() => {});
+    this.quality = options.quality || 'high';
     this.category = options.category || 'all';
     this.basemap = options.basemap || 'satellite';
     this.onPointHover = options.onPointHover || (() => {});
@@ -305,6 +308,11 @@ export class Map3D {
     this.satelliteReady = false;
     this.satelliteError = false;
     this.labelMode = '';
+    this.themePointIds = null;
+    this.themeAccent = null;
+    this.themeDistricts = null;
+    this.forceThemeLabels = false;
+    this.isVisible = true;
     this.expandedCells = new Set();
     this.disposed = false;
     this.tooltip = null;
@@ -321,7 +329,7 @@ export class Map3D {
       return;
     }
 
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(this.quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = false;
@@ -366,6 +374,8 @@ export class Map3D {
     this.cityView = null;
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(this.container);
+    this.visibilityObserver = new IntersectionObserver(([entry]) => { this.isVisible = !!entry?.isIntersecting; }, { threshold: 0.01 });
+    this.visibilityObserver.observe(this.container);
     this.bindEvents();
     this.init();
     this.animate();
@@ -389,6 +399,11 @@ export class Map3D {
       this.buildDistrictInteractionOverlays();
       this.setCityView();
       this.buildMarkers();
+      if (this.pendingTheme) {
+        const pendingTheme = this.pendingTheme;
+        this.pendingTheme = null;
+        this.setTheme(pendingTheme);
+      }
       await this.buildSatelliteLayer();
       this.resize();
     } catch (error) {
@@ -508,10 +523,11 @@ export class Map3D {
     this.districtInteractionMeshes.forEach((meshes, name) => {
       const selected = name === this.selectedDistrict;
       const hovered = name === this.hoveredDistrict && !selected;
+      const themed = !!this.themeDistricts?.has(name);
       meshes.forEach((mesh) => {
-        mesh.visible = selected || hovered;
-        mesh.material.color.set(selected ? 0xc6382e : 0xfff2da);
-        mesh.material.opacity = selected ? 0.32 : hovered ? 0.13 : 0;
+        mesh.visible = selected || hovered || themed;
+        mesh.material.color.set(selected ? 0xc6382e : hovered ? 0xfff2da : (this.themeAccent || 0xfff2da));
+        mesh.material.opacity = selected ? 0.32 : hovered ? 0.13 : themed ? 0.28 : 0;
       });
     });
   }
@@ -527,30 +543,30 @@ export class Map3D {
       const response = await fetch(SATELLITE_META_URL);
       if (!response.ok) throw new Error(`影像元数据加载失败 ${response.status}`);
       this.satelliteMeta = await response.json();
-      const [satelliteTexture, roadTexture] = await Promise.all([
-        loadTexture(SATELLITE_URL),
-        loadTexture(ROADS_URL),
-      ]);
+      const satelliteTexture = await loadTexture(this.quality === 'low' ? SATELLITE_LOW_URL : SATELLITE_URL);
+      const roadTexture = this.quality === 'low' ? null : await loadTexture(ROADS_URL);
       if (this.disposed) return;
       this.satelliteTexture = satelliteTexture;
       this.roadTexture = roadTexture;
       const satelliteMaterial = new THREE.MeshBasicMaterial({ map: satelliteTexture, toneMapped: false });
-      const roadMaterial = new THREE.MeshBasicMaterial({
+      const roadMaterial = roadTexture ? new THREE.MeshBasicMaterial({
         map: roadTexture,
         transparent: true,
         opacity: 0.94,
         depthWrite: false,
         toneMapped: false,
-      });
+      }) : null;
       this.districts.forEach((feature) => {
         polygonParts(feature).forEach((poly) => {
           const geometry = this.createTexturedGeometry(poly, EXTRUDE_HEIGHT + 180);
           const satelliteMesh = new THREE.Mesh(geometry, satelliteMaterial);
           satelliteMesh.renderOrder = 2;
           this.satelliteGroup.add(satelliteMesh);
-          const roadMesh = new THREE.Mesh(geometry.clone(), roadMaterial);
-          roadMesh.renderOrder = 3;
-          this.roadGroup.add(roadMesh);
+          if (roadMaterial) {
+            const roadMesh = new THREE.Mesh(geometry.clone(), roadMaterial);
+            roadMesh.renderOrder = 3;
+            this.roadGroup.add(roadMesh);
+          }
           const outline = this.createRingLines(poly, EXTRUDE_HEIGHT + 250, 0xfff6e7, 0.86);
           this.satelliteOutlineGroup.add(outline);
         });
@@ -616,7 +632,7 @@ export class Map3D {
     this.basemap = ['satellite', 'hybrid', 'clean'].includes(style) ? style : 'clean';
     const useImage = this.satelliteReady && this.basemap !== 'clean';
     this.satelliteGroup.visible = useImage;
-    this.roadGroup.visible = useImage && this.basemap === 'hybrid';
+    this.roadGroup.visible = useImage && this.basemap === 'hybrid' && !!this.roadTexture;
     this.satelliteOutlineGroup.visible = useImage;
     this.onBasemapChange?.(this.basemap, this.satelliteReady);
   }
@@ -669,7 +685,7 @@ export class Map3D {
       const entry = sprite.userData.entry;
       if (!entry) return;
       const inDistrict = this.selectedDistrict && entry.point.district?.includes(this.selectedDistrict);
-      const allowed = mode === 'street'
+      const allowed = !!this.themePointIds || mode === 'street'
         || (mode === 'district' && (this.selectedDistrict ? inDistrict : MAJOR_LABEL_IDS.has(id)))
         || (mode === 'city' && CITY_LABEL_IDS.has(id));
       sprite.userData.allowed = !!allowed;
@@ -800,6 +816,7 @@ export class Map3D {
     if (!this.projection) return;
     const points = this.points.filter((point) => {
       if (!point.geo || point.geo.length < 2) return false;
+      if (this.themePointIds && !this.themePointIds.has(point.id)) return false;
       if (this.category !== 'all' && getPointCategory(point) !== this.category) return false;
       if (this.selectedDistrict && point.district && !point.district.includes(this.selectedDistrict)) return false;
       return true;
@@ -810,7 +827,7 @@ export class Map3D {
       this.applyMarkerStates();
       return;
     }
-    const cell = this.getClusterCell();
+    const cell = this.themePointIds ? 0 : this.getClusterCell();
     this.currentClusterCell = cell;
     if (cell === 0) {
       points.forEach((point) => this.addPointMarker(point));
@@ -848,7 +865,7 @@ export class Map3D {
   addPointMarker(point) {
     const projected = this.projection.project(point.geo);
     const category = getPointCategory(point);
-    const color = this.categoryColors[category] || '#33586d';
+    const color = this.themeAccent || this.categoryColors[category] || '#33586d';
     const group = new THREE.Group();
     group.position.set(projected.x, EXTRUDE_HEIGHT + 160, projected.z);
     group.userData = { type: 'point', pointId: point.id, point };
@@ -907,6 +924,22 @@ export class Map3D {
     sprite.position.set(position.x, EXTRUDE_HEIGHT + 1650, position.z);
     sprite.userData = { type: 'cluster', key, points: items.map((item) => item.point) };
     this.markerGroup.add(sprite);
+  }
+
+  setTheme(theme) {
+    if (!this.projection) {
+      this.pendingTheme = theme;
+      return;
+    }
+    this.themePointIds = theme?.pointIds ? new Set(theme.pointIds) : null;
+    this.themeAccent = theme?.accent || null;
+    this.themeDistricts = null;
+    this.overlayGroup.visible = !theme;
+    if (this.themePointIds) {
+      this.themeDistricts = new Set(this.points.filter((point) => this.themePointIds.has(point.id)).map((point) => String(point.district || '').split('·')[0].trim()));
+    }
+    this.buildMarkers();
+    this.updateDistrictOverlays();
   }
 
   setPoints(points) {
@@ -1120,7 +1153,11 @@ export class Map3D {
   pick(event, execute = true) {
     this.updatePointer(event);
     const hit = this.raycast();
-    if (!execute || !hit) return hit;
+    if (!execute) return hit;
+    if (!hit) {
+      this.onEmptyClick?.();
+      return null;
+    }
     if (hit.type === 'point') {
       this.setLockedPoint(hit.pointId);
       this.onPointClick(hit.pointId);
@@ -1167,6 +1204,7 @@ export class Map3D {
     if (this.disposed) return;
     this.animationFrame = requestAnimationFrame(() => this.animate());
     this.controls.update();
+    if (!this.isVisible || document.hidden) return;
     this.labelTick = (this.labelTick || 0) + 1;
     if (this.labelTick % 12 === 0) this.updateLabelDensity(false);
     if (!this.selectedDistrict && this.labelTick % 20 === 0 && this.currentClusterCell !== undefined && this.currentClusterCell !== this.getClusterCell()) this.buildMarkers();
@@ -1182,11 +1220,25 @@ export class Map3D {
     this.disposed = true;
     cancelAnimationFrame(this.animationFrame);
     this.resizeObserver?.disconnect();
+    this.visibilityObserver?.disconnect();
     this.renderer?.domElement?.removeEventListener('pointerdown', this.onPointerDown);
     this.renderer?.domElement?.removeEventListener('pointerup', this.onPointerUp);
     this.renderer?.domElement?.removeEventListener('pointermove', this.onPointerMove);
     this.renderer?.domElement?.removeEventListener('dblclick', this.onDoubleClick);
     this.renderer?.domElement?.removeEventListener('pointerleave', this.onPointerLeave);
+    const materials = new Set();
+    const textures = new Set();
+    this.scene?.traverse((object) => {
+      object.geometry?.dispose?.();
+      const objectMaterials = Array.isArray(object.material) ? object.material : [object.material];
+      objectMaterials.filter(Boolean).forEach((material) => {
+        if (materials.has(material)) return;
+        materials.add(material);
+        if (material.map) textures.add(material.map);
+        material.dispose?.();
+      });
+    });
+    textures.forEach((texture) => texture.dispose?.());
     this.controls?.dispose();
     this.renderer?.dispose();
     this.container.innerHTML = '';
