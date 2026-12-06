@@ -227,6 +227,50 @@ function makePointLabel(text, color = '#fff7e8') {
   return sprite;
 }
 
+function makeMarkerDisc(color) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 128, 128);
+  ctx.beginPath();
+  ctx.arc(64, 64, 48, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff8ea';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(64, 64, 37, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(64, 64, 12, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff8ea';
+  ctx.fill();
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false }));
+  sprite.scale.set(1900, 1900, 1);
+  sprite.renderOrder = 12;
+  return sprite;
+}
+
+function makeHaloTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gradient.addColorStop(0, 'rgba(255,255,255,0.95)');
+  gradient.addColorStop(0.25, 'rgba(255,255,255,0.55)');
+  gradient.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+let haloTexture = null;
+
 function loadTexture(url) {
   return new Promise((resolve, reject) => {
     new THREE.TextureLoader().load(
@@ -727,7 +771,7 @@ export class Map3D {
     this.mapCenter = new THREE.Vector3((minX + maxX) / 2, EXTRUDE_HEIGHT * 0.38, (minZ + maxZ) / 2);
     const span = Math.max(maxX - minX, maxZ - minZ);
     const aspect = (this.container.clientWidth || 1) / (this.container.clientHeight || 1);
-    const portraitFactor = aspect < 0.86 ? 1.5 : aspect < 1.05 ? 1.22 : aspect < 1.25 ? 1.06 : 1;
+    const portraitFactor = aspect < 0.86 ? 1.5 : aspect < 1.05 ? 1.18 : aspect < 1.25 ? 1.04 : 1;
     this.cityView = {
       target: this.mapCenter.clone(),
       position: new THREE.Vector3(this.mapCenter.x, span * 0.52 * portraitFactor, this.mapCenter.z + span * 0.68 * portraitFactor),
@@ -739,15 +783,14 @@ export class Map3D {
     this.controls.target.copy(this.cityView.target);
     this.camera.position.copy(this.cityView.position);
     this.controls.update();
-    this.fitCityToViewport();
   }
 
   getClusterCell() {
     if (!this.cityView) return 5200;
     const distance = this.camera.position.distanceTo(this.controls.target);
     if (distance < this.cityView.span * 0.34) return 0;
-    if (distance < this.cityView.span * 0.54) return 2400;
-    return 5200;
+    if (distance < this.cityView.span * 0.54) return 1600;
+    return 2800;
   }
 
   buildMarkers() {
@@ -810,19 +853,32 @@ export class Map3D {
     group.position.set(projected.x, EXTRUDE_HEIGHT + 160, projected.z);
     group.userData = { type: 'point', pointId: point.id, point };
     const exact = point.positionPrecision === 'exact';
-    const stemHeight = exact ? 2200 : 1700;
+    const stemHeight = exact ? 3000 : 2400;
     const stem = new THREE.Mesh(
-      new THREE.CylinderGeometry(90, 120, stemHeight, 8),
+      new THREE.CylinderGeometry(120, 170, stemHeight, 8),
       new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.12 }),
     );
     stem.position.y = stemHeight / 2;
     group.add(stem);
     const head = new THREE.Mesh(
-      new THREE.SphereGeometry(300, 12, 8),
+      new THREE.SphereGeometry(390, 12, 8),
       new THREE.MeshStandardMaterial({ color: 0xfff3df, emissive: new THREE.Color(color), emissiveIntensity: 0.32, roughness: 0.45 }),
     );
-    head.position.y = stemHeight + 220;
+    head.position.y = stemHeight + 260;
     group.add(head);
+    haloTexture = haloTexture || makeHaloTexture();
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: haloTexture,
+      color: new THREE.Color(color),
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false,
+      depthTest: false,
+    }));
+    halo.scale.set(2600, 2600, 1);
+    halo.position.y = stemHeight + 260;
+    halo.renderOrder = 8;
+    group.add(halo);
     if (!exact) {
       const ring = new THREE.Mesh(
         new THREE.RingGeometry(280, 480, 24),
@@ -832,11 +888,14 @@ export class Map3D {
       ring.position.y = 12;
       group.add(ring);
     }
+    const disc = makeMarkerDisc(color);
+    disc.position.y = stemHeight + 260;
+    group.add(disc);
     this.markerGroup.add(group);
     group.userData.baseY = group.position.y;
     this.markerGroups.set(point.id, group);
     const label = makePointLabel(point.name, color);
-    label.position.set(0, stemHeight + 760, 0);
+    label.position.set(0, stemHeight + 980, 0);
     label.userData.entry = { point };
     group.add(label);
     group.userData.labelSprite = label;
@@ -1101,7 +1160,7 @@ export class Map3D {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    if (!this.selectedDistrict && !this.userInteracted) this.fitCityToViewport();
+
   }
 
   animate() {
