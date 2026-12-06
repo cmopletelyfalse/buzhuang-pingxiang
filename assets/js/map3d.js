@@ -704,7 +704,7 @@ export class Map3D {
   }
 
   updateLabelScales(distance) {
-    const width = THREE.MathUtils.clamp(distance * 0.35, 8000, 20000);
+    const width = THREE.MathUtils.clamp(distance * 0.22, 5200, 12000);
     this.labelSprites.forEach((sprite) => {
       sprite.scale.set(width, width / 4, 1);
     });
@@ -797,9 +797,14 @@ export class Map3D {
     const span = Math.max(maxX - minX, maxZ - minZ);
     const aspect = (this.container.clientWidth || 1) / (this.container.clientHeight || 1);
     const portraitFactor = aspect < 0.86 ? 1.5 : aspect < 1.05 ? 1.18 : aspect < 1.25 ? 1.04 : 1;
+    const wideView = aspect >= 1.05;
     this.cityView = {
       target: this.mapCenter.clone(),
-      position: new THREE.Vector3(this.mapCenter.x, span * 0.52 * portraitFactor, this.mapCenter.z + span * 0.68 * portraitFactor),
+      position: new THREE.Vector3(
+        this.mapCenter.x,
+        span * (wideView ? 0.62 : 0.52 * portraitFactor),
+        this.mapCenter.z + span * (wideView ? 0.82 : 0.68 * portraitFactor),
+      ),
       span,
     };
     this.cameraGoal = { position: this.cityView.position.clone(), target: this.cityView.target.clone() };
