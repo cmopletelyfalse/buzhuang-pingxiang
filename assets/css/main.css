@@ -9825,3 +9825,20 @@ a.visit-nav:hover {
   .hero-portal .portal-theme-link { color: rgba(251, 248, 241, .62); text-shadow: 0 1px 8px rgba(0,0,0,.6); }
   .hero-portal .portal-theme-link.is-active { color: var(--white); }
 }
+
+
+/* 桌面地图页：把地图面板用满视口 */
+@media (min-width: 901px) {
+  .explore-page {
+    height: 100svh;
+    min-height: 720px;
+    overflow: hidden;
+  }
+  .explore-shell {
+    height: 100%;
+    min-height: 0;
+  }
+  .map-panel {
+    min-height: 0;
+  }
+}
