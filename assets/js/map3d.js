@@ -348,7 +348,15 @@ export class Map3D {
     this.controls.maxPolarAngle = Math.PI * 0.49;
     this.controls.enablePan = this.mode !== 'preview';
     this.controls.enabled = this.mode !== 'preview';
-    this.controls.addEventListener('start', () => { this.userInteracted = true; });
+    this.controls.addEventListener('start', () => {
+      this.userInteracted = true;
+      this.cameraGoal = null;
+    });
+    this.onPointerDownCancelFocus = () => {
+      this.userInteracted = true;
+      this.cameraGoal = null;
+    };
+    this.renderer.domElement.addEventListener('pointerdown', this.onPointerDownCancelFocus);
 
     this.districtGroup = new THREE.Group();
     this.overlayGroup = new THREE.Group();
@@ -1223,6 +1231,7 @@ export class Map3D {
     this.resizeObserver?.disconnect();
     this.visibilityObserver?.disconnect();
     this.renderer?.domElement?.removeEventListener('pointerdown', this.onPointerDown);
+    this.renderer?.domElement?.removeEventListener('pointerdown', this.onPointerDownCancelFocus);
     this.renderer?.domElement?.removeEventListener('pointerup', this.onPointerUp);
     this.renderer?.domElement?.removeEventListener('pointermove', this.onPointerMove);
     this.renderer?.domElement?.removeEventListener('dblclick', this.onDoubleClick);
