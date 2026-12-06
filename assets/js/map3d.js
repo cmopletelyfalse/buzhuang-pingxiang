@@ -727,7 +727,8 @@ export class Map3D {
       const h = item.priority <= 1 ? 44 : 32;
       const box = { left: item.x - w / 2, right: item.x + w / 2, top: item.y - h, bottom: item.y + 6 };
       const overlap = boxes.some((other) => !(box.right < other.left || box.left > other.right || box.bottom < other.top || box.top > other.bottom));
-      if (!item.visible || (overlap && item.priority > 1)) item.sprite.visible = false;
+      const outside = item.x < 0 || item.x > rect.width || item.y < 0 || item.y > rect.height;
+      if (!item.visible || outside || (overlap && item.priority > 1)) item.sprite.visible = false;
       else boxes.push(box);
     });
   }
