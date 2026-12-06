@@ -680,7 +680,7 @@ export class Map3D {
   }
 
   updateLabelScales(distance) {
-    const width = THREE.MathUtils.clamp(distance * 0.28, 6500, 16000);
+    const width = THREE.MathUtils.clamp(distance * 0.35, 8000, 20000);
     this.labelSprites.forEach((sprite) => {
       sprite.scale.set(width, width / 4, 1);
     });
